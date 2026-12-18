@@ -76,13 +76,15 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
 export default function Home() {
   return (
     <>
-      <section className="shell grid items-center gap-16 pt-16 pb-24 lg:grid-cols-[1.15fr_1fr] lg:pt-24 lg:pb-32">
+      <section className="relative isolate overflow-x-clip">
+        <div className="hero-grid" aria-hidden="true" />
+        <div className="shell grid items-center gap-20 pt-16 pb-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-24 lg:pb-32">
         <div>
-          <h1 className="max-w-[11ch] text-[clamp(2.75rem,7.5vw,5.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
+          <h1 style={{ "--i": 0 } as React.CSSProperties} className="rise max-w-[11ch] text-[clamp(2.75rem,7.5vw,5.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
             {site.tagline}
           </h1>
-          <p className="mt-7 max-w-[34rem] text-[1.1875rem] leading-[1.6] text-text-secondary">{site.description}</p>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
+          <p style={{ "--i": 1 } as React.CSSProperties} className="rise mt-7 max-w-[34rem] text-[1.1875rem] leading-[1.6] text-text-secondary">{site.description}</p>
+          <div style={{ "--i": 2 } as React.CSSProperties} className="rise mt-10 flex flex-wrap items-center gap-3">
             <a href={site.github} className="button button-primary">
               Explore on GitHub
             </a>
@@ -90,16 +92,17 @@ export default function Home() {
               Read the docs
             </Link>
           </div>
-          <p className="mt-6 font-mono text-meta text-text-tertiary">
+          <p style={{ "--i": 3 } as React.CSSProperties} className="rise mt-6 font-mono text-meta text-text-tertiary">
             No release yet. <Link href="/download/" className="underline decoration-border-strong underline-offset-4 hover:text-text-secondary">See what is available</Link>.
           </p>
         </div>
         <PhoneIllustration />
+        </div>
       </section>
 
       <section id="features" className="scroll-mt-14 border-t border-border">
         <div className="shell py-24">
-          <h2 className="max-w-[22ch] text-title1 text-balance">An assistant that belongs to the person holding it.</h2>
+          <h2 className="reveal max-w-[22ch] text-title1 text-balance">An assistant that belongs to the person holding it.</h2>
           <dl className="mt-14 grid gap-x-16 md:grid-cols-2">
             {features.map((feature) => (
               <div key={feature.title} className="border-t border-border py-7">
@@ -116,14 +119,15 @@ export default function Home() {
 
       <section id="how-it-works" className="scroll-mt-14 border-t border-border">
         <div className="shell py-24">
-          <h2 className="max-w-[20ch] text-title1 text-balance">Everything happens on the device in your hand.</h2>
+          <h2 className="reveal max-w-[20ch] text-title1 text-balance">Everything happens on the device in your hand.</h2>
           <p className="mt-4 max-w-[38rem] text-text-secondary">
             There is no OFFGRID server. The only time the app needs a connection is when you choose to download a
             model, and you can copy one over by cable instead.
           </p>
           <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, i) => (
-              <li key={step.title} className="border-t border-border-strong pt-5">
+              <li key={step.title} className="relative border-t border-border pt-5">
+                <span aria-hidden="true" className="draw absolute -top-px left-0 h-px w-full bg-accent" style={{ animationRange: `entry ${10 + i * 10}% cover ${32 + i * 10}%` }} />
                 <div className="flex items-baseline justify-between font-mono text-meta">
                   <span className="text-accent">{i + 1}</span>
                   <span className="text-text-tertiary">{step.detail}</span>
@@ -139,7 +143,7 @@ export default function Home() {
       <section id="status" className="scroll-mt-14 border-t border-border">
         <div className="shell grid gap-12 py-24 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 className="text-title1 text-balance">What works today</h2>
+            <h2 className="reveal text-title1 text-balance">What works today</h2>
             <p className="mt-4 max-w-[26rem] text-text-secondary">
               OFFGRID is early and built in the open. This list is kept honest: a feature moves up only when it
               runs on a real device. The full plan is on the{" "}

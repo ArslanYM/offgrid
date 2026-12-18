@@ -1,3 +1,5 @@
+import { Phone3D } from "./phone-3d";
+
 const QUESTION = "The power is out and the tap water looks cloudy. How do I make it safe to drink?";
 const ANSWER = [
   "Let it settle, then pour the clear water through a clean cloth into a pot.",
@@ -6,7 +8,7 @@ const ANSWER = [
 ];
 
 const WORD_MS = 55;
-const START_MS = 500;
+const START_MS = 1500;
 
 /**
  * An illustration of the OFFGRID chat screen, drawn in HTML. The reply is
@@ -21,15 +23,11 @@ export function PhoneIllustration() {
   const totalMs = START_MS + WORD_MS * index;
 
   return (
-    <figure className="mx-auto w-full max-w-[20.5rem]">
-      <div
-        role="img"
-        aria-label="The OFFGRID chat screen on a phone in airplane mode, answering a question about making water safe to drink."
-        className="rounded-[2.75rem] border border-border-strong bg-surface p-2 shadow-[0_40px_120px_-30px_rgb(114_230_154/0.18)]"
-      >
-        <div aria-hidden="true" className="flex h-[39rem] flex-col overflow-hidden rounded-[2.25rem] bg-background">
+    <figure className="mx-auto w-full">
+      <Phone3D label="The OFFGRID chat screen on a phone in airplane mode, answering a question about making water safe to drink.">
+        <div className="flex h-full flex-col">
           {/* Status bar: airplane mode, no signal. */}
-          <div className="flex items-center justify-between px-7 pt-4 font-mono text-[0.6875rem] text-text-secondary">
+          <div className="flex items-center justify-between px-8 pt-[1.35rem] font-mono text-[0.6875rem] text-text-secondary">
             <span>9:41</span>
             <span className="flex items-center gap-2">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
@@ -78,9 +76,9 @@ export function PhoneIllustration() {
             </div>
           </div>
         </div>
-      </div>
-      <figcaption className="mt-4 text-center text-caption text-text-tertiary">
-        Illustration of the app, which is in development.
+      </Phone3D>
+      <figcaption className="mt-14 text-center text-caption text-text-tertiary">
+        An illustration of the chat screen. The reply shown was written for this page.
       </figcaption>
     </figure>
   );
