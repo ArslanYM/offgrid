@@ -9,19 +9,20 @@ OFFGRID is an AI assistant that runs a language model on your own phone. After a
 
 ## Where the project is
 
-OFFGRID is in early development. There is no packaged release yet, so today the only way to run it is to build the Android app from source. That takes a computer with the Android toolchain and about half an hour the first time.
+OFFGRID is in early development. An alpha APK for Android is on the [download page](/download/). You can also build the Android app from source, which takes a computer with the Android toolchain and about half an hour the first time.
 
 | Works today | Not yet |
 | --- | --- |
-| Chatting with a local model on Android | A downloadable release |
-| Streaming replies, stop, regenerate, copy | Downloading models inside the app |
-| Conversations saved on the device | iOS |
-| Markdown and code in replies | Knowledge library and document search |
+| Chatting with a local model on Android | iOS |
+| Streaming replies, stop, regenerate, copy | Knowledge library and document search |
+| Conversations saved on the device | GPU acceleration |
+| Markdown and code in replies | Automatic updates |
+| Downloading models inside the app | |
 
 ## The shortest path
 
-1. [Build the app from source](/docs/building-from-source/) and install it on an Android phone.
-2. [Copy a model file onto the phone](/docs/installing-models/).
+1. [Download the alpha APK](/download/) on an Android phone and install it, or [build the app from source](/docs/building-from-source/).
+2. Open the Models tab and download a model. Start with the smallest. You can also [copy a model file onto the phone](/docs/installing-models/).
 3. Open the Chat tab, choose the model, and ask something.
 4. Turn on airplane mode and ask again. It still works; that is the point.
 

@@ -2,7 +2,7 @@
 
 OFFGRID is an open-source AI assistant that runs language models directly on your phone. Once a model is on the device, it needs no internet connection, no account and no API key. Nothing you type leaves the device.
 
-> **Status: early development.** There is no release to install yet. This README says what is built, what is in progress and what is planned, and is updated as that changes.
+> **Status: early development.** An [alpha APK for Android](https://github.com/ArslanYM/offgrid/releases/tag/v0.1.0-alpha.1) is available. This README says what is built, what is in progress and what is planned, and is updated as that changes.
 
 ## What exists today
 

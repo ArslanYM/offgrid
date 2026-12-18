@@ -66,7 +66,7 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
   },
   {
     state: "In progress",
-    items: ["Android app: streaming chat, saved conversations and model downloads work; running on one real phone so far, more devices to test before a first release"],
+    items: ["Android app: streaming chat, saved conversations and model downloads work; running on one real phone so far, more devices to test"],
   },
   {
     state: "Planned",
@@ -94,7 +94,7 @@ export default function Home() {
             </Link>
           </div>
           <p style={{ "--i": 3 } as React.CSSProperties} className="rise mt-6 font-mono text-meta text-text-tertiary">
-            No release yet. <Link href="/download/" className="underline decoration-border-strong underline-offset-4 hover:text-text-secondary">See what is available</Link>.
+            An early Android alpha is out. <Link href="/download/" className="underline decoration-border-strong underline-offset-4 hover:text-text-secondary">Download it</Link>.
           </p>
         </div>
         <PhoneIllustration />
