@@ -73,6 +73,8 @@ pnpm web          # development server
 pnpm web:build    # static files in apps/website/out
 ```
 
+The site is published to GitHub Pages by `.github/workflows/website.yml` on every push to `main` that touches it. To serve it from a sub-path, set `SITE_BASE_PATH` (for example `/offgrid`) and `SITE_URL` (the origin, for example `https://example.org`) when building.
+
 The output is plain static files with no server component. Fonts are downloaded at build time and served from the site itself.
 
 ## iOS

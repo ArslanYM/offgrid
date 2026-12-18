@@ -11,6 +11,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "sw
 const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
+  // The public address of the site, used for absolute links in social previews.
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: { default: `${site.name} — ${site.tagline}`, template: `%s — ${site.name}` },
   description: site.description,
 };
