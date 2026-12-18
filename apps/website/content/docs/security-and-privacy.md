@@ -25,9 +25,11 @@ Conversations are not encrypted by the app itself; they are protected by Android
 
 ## What is sent over the network
 
-**Nothing.** The current app makes no network requests of any kind: no telemetry, no analytics, no crash reports, no update checks, no accounts.
+**Nothing you type, and nothing about you.** There is no telemetry, no analytics, no crash reporting, no update check and no account.
 
-When in-app model downloads are added, the app will make one kind of request: fetching a model file you selected, from the address listed in the model catalog. That request will reveal your IP address to the host of the file, as any download does, and nothing else. Downloaded files will be checked against a published SHA-256 before use. This page will be updated when that ships.
+The app makes exactly one kind of network request: downloading a model file, when you tap Download in the Models tab and confirm. The file is fetched over HTTPS from the address listed in the [model catalog](/models/), which is the publisher's repository on Hugging Face. That request reveals your IP address to the host of the file, as any download does. It carries no device identifier, no app version and no account; the only identifying header is the client name `offgrid`. The downloaded file is checked against a published SHA-256 before it can be loaded.
+
+If you copy models over USB instead, the app never opens a network connection at all. On Android the app holds the internet permission for this one purpose; the download code is in a single file, `ModelFiles.kt`, and the inference engine contains no networking code.
 
 Tapping a link in a reply opens your browser. OFFGRID does not fetch links itself.
 

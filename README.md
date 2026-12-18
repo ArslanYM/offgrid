@@ -12,9 +12,10 @@ OFFGRID is an open-source AI assistant that runs language models directly on you
 | Model catalog with verified sizes, checksums and licences | Built |
 | Mobile app shell (four tabs, themed) | Built |
 | Website shell (static export) | Built |
-| On-device inference on Android (llama.cpp) | In progress |
-| Chat with streaming, persistence | Planned |
-| Model download, import, switching | Planned |
+| On-device inference on Android (llama.cpp) | Built; verified on an arm64 emulator in airplane mode, real-phone testing in progress |
+| Chat with streaming, saved conversations, Markdown and code | Built; same testing state |
+| Model download in the app (resumable, checksum-verified), delete | Built; same testing state |
+| Importing a GGUF with a file picker, generation settings | Planned |
 | iOS inference | Planned |
 | Offline knowledge library, local tools | Planned |
 

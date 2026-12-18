@@ -63,10 +63,13 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
     state: "Built",
     items: ["Inference engine, tested with real models", "Design system and verified model catalog", "This website and its documentation"],
   },
-  { state: "In progress", items: ["Android app: streaming chat and saved conversations, being tested on devices"] },
+  {
+    state: "In progress",
+    items: ["Android app: streaming chat, saved conversations and model downloads work; testing on real phones before a first release"],
+  },
   {
     state: "Planned",
-    items: ["Model downloads inside the app", "iOS", "Offline knowledge library", "Local tools with permissions", "macOS and Windows"],
+    items: ["iOS", "Offline knowledge library", "Local tools with permissions", "macOS and Windows"],
   },
 ];
 

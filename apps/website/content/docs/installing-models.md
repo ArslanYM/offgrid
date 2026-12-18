@@ -7,9 +7,20 @@ order: 3
 
 OFFGRID does not include a model. You choose one and put it on the device once; after that it works offline.
 
-## Today: copy the file over USB
+## Download in the app
 
-Downloading models inside the app is not built yet. For now, download a model on a computer and copy it to the phone.
+1. Open the **Models** tab. Each model shows its size, its licence and whether it is likely to fit in your phone's memory.
+2. Tap **Download** and confirm. The file comes directly from its publisher's repository; OFFGRID does not host model weights.
+3. When the download finishes, the app checks the file against its published SHA-256. A file that does not match is deleted and never loaded.
+4. Open **Chat** and tap the model to load it.
+
+**Pause** stops a download and keeps what has arrived; **Resume** continues from there, including after the app has been closed. Models are large, so Wi-Fi is the sensible choice.
+
+Downloading a model is the only time OFFGRID uses the network, and it happens only when you tap Download. See [security and privacy](/docs/security-and-privacy/) for exactly what that request reveals.
+
+## Copy a file over USB
+
+If you would rather not let the app use the network at all, download the model on a computer and copy it across.
 
 1. Pick a model from the [model library](/models/) and download its `.gguf` file from the linked source.
 2. Check the file. On macOS or Linux:
@@ -30,10 +41,6 @@ adb push Qwen3-0.6B-Q8_0.gguf /sdcard/Android/data/ai.offgrid.app/files/models/
 
 You can also copy the file with a file manager or by mounting the phone as a drive. The folder is `Android/data/ai.offgrid.app/files/models`; some phones hide `Android/data` from their built-in file manager.
 
-## Planned: download in the app
-
-The Models tab will download a model you select, show progress, and verify the file's checksum before using it. This is the only network request OFFGRID will ever make, and only when you ask for it.
-
 ## Removing a model
 
-Delete the file from the models folder. Uninstalling OFFGRID also removes every model stored there.
+Tap **Delete** next to the model in the Models tab. Uninstalling OFFGRID also removes every model stored there.

@@ -1,2 +1,4 @@
-<manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Used for one thing only: downloading a model file the user has chosen. -->
+  <uses-permission android:name="android.permission.INTERNET" />
 </manifest>

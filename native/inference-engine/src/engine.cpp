@@ -8,6 +8,7 @@
 #include "llama.h"
 #include "utf8.h"
 
+#include <cstdlib>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -35,6 +36,11 @@ double ms_since(Clock::time_point start) {
 }
 
 void log_callback(enum ggml_log_level level, const char * text, void *) {
+#ifndef __ANDROID__
+    // OFFGRID_VERBOSE=1 prints llama.cpp's full log on desktop hosts, for debugging memory and load issues.
+    static const bool verbose = std::getenv("OFFGRID_VERBOSE") != nullptr;
+    if (verbose) { fputs(text, stderr); return; }
+#endif
     if (level < GGML_LOG_LEVEL_WARN) return;
 #ifdef __ANDROID__
     __android_log_print(level >= GGML_LOG_LEVEL_ERROR ? ANDROID_LOG_ERROR : ANDROID_LOG_WARN, "offgrid-engine", "%s", text);
@@ -242,7 +248,10 @@ og_status og_engine_load(og_engine * e, const og_load_params * params, og_progre
     llama_context_params cp = llama_context_default_params();
     cp.n_ctx = n_ctx;
     cp.n_batch = std::min<uint32_t>(n_ctx, 512);
-    cp.n_ubatch = cp.n_batch;
+    cp.n_ubatch = std::min<uint32_t>(cp.n_batch, 256);
+    // Only the last token of a decode call ever asks for logits. Without this llama.cpp reserves
+    // logit buffers for a whole batch (n_batch x vocabulary floats), which costs hundreds of MB.
+    cp.n_outputs_max = 1;
     cp.n_threads = n_threads;
     cp.n_threads_batch = n_threads;
     cp.abort_callback_data = e;

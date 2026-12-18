@@ -1,8 +1,10 @@
 import { formatBytes } from '@offgrid/model-manager';
-import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { getModelDirectories, isInferenceAvailable, listModelFiles, type ModelFile } from '@/inference/engine';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { getModelDirectories, isInferenceAvailable } from '@/inference/engine';
 import { useChat } from '@/state/chat';
+import { useModels } from '@/state/models';
 import { color, hairline, radius, space } from '@/theme';
 import { Button } from './Button';
 import { Text } from './Text';
@@ -11,9 +13,17 @@ import { Text } from './Text';
 export function ModelPicker() {
   const model = useChat((s) => s.model);
   const loadModel = useChat((s) => s.loadModel);
-  const [files, setFiles] = useState<ModelFile[]>([]);
-  const refresh = useCallback(() => setFiles(listModelFiles()), []);
-  useEffect(refresh, [refresh]);
+  // One list of files for the whole app, so a download or delete in the Models tab shows up here at once.
+  const files = useModels((s) => s.files);
+  const refresh = useModels((s) => s.refresh);
+  useEffect(() => {
+    refresh();
+    // Files copied over USB arrive while the app is in the background; look again when it comes back.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => subscription.remove();
+  }, [refresh]);
 
   if (!isInferenceAvailable) {
     return (
@@ -77,9 +87,15 @@ export function ModelPicker() {
         <>
           <Text variant="title3">No models on this device</Text>
           <Text tone="secondary">
-            In-app downloads are being built. For now, copy a GGUF model file into this folder from a computer:
+            OFFGRID needs a model to answer. Download one once; after that it works without a connection.
           </Text>
-          <Text variant="meta" tone="primary" selectable style={styles.path}>
+          <View style={styles.actions}>
+            <Button label="Choose a model" kind="primary" onPress={() => router.push('/models')} />
+          </View>
+          <Text variant="callout" tone="tertiary">
+            You can also copy a GGUF file into this folder from a computer:
+          </Text>
+          <Text variant="meta" tone="secondary" selectable style={styles.path}>
             {folder}
           </Text>
         </>

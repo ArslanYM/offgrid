@@ -34,4 +34,4 @@ The app makes network requests only to download a model the user has chosen, fro
 
 ## Status
 
-The engine, the Android bridge and a streaming chat screen exist and run real models. iOS uses the same engine and is planned. Storage, retrieval and the agent runtime are planned; they will be added as packages when there is real code for them.
+The engine, the Android bridge, streaming chat, SQLite storage and model downloads exist and run real models. iOS uses the same engine and is planned. Retrieval and the agent runtime are planned; they will be added as packages when there is real code for them.

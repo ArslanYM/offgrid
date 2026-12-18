@@ -16,7 +16,7 @@ The answer is produced at the same speed as before, because no part of it ever i
 
 ## What needs a connection
 
-Only getting a model in the first place, which you currently do on a computer. The app itself makes no network requests at all in its current form.
+Only getting a model in the first place: either a download you start from the Models tab, or a file you copy from a computer. Nothing else in the app uses the network.
 
 Tapping a link in a reply opens it in your browser, which will of course use the network. OFFGRID does not load links, previews or images on its own.
 

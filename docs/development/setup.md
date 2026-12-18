@@ -43,7 +43,7 @@ pnpm android
 
 ### Putting a model on the device
 
-In-app downloads are not built yet. Copy a GGUF file into the app's models folder over USB:
+The Models tab downloads catalog models and verifies their checksums. To use a file you already have, copy it into the app's models folder over USB:
 
 ```sh
 adb push Qwen3-0.6B-Q8_0.gguf /sdcard/Android/data/ai.offgrid.app/files/models/

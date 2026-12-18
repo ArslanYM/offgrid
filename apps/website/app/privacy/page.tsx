@@ -22,12 +22,12 @@ const answers = [
   {
     question: "What network requests does it make?",
     answer:
-      "None. The current app has no telemetry, analytics, crash reporting, update checks or accounts. When in-app model downloads arrive, fetching a model you chose will be the only request the app ever makes.",
+      "One kind, and only when you ask: downloading a model file you chose in the Models tab. There is no telemetry, analytics, crash reporting, update check or account. If you copy models over by cable instead, the app never connects to anything.",
   },
   {
     question: "How do models get onto the device?",
     answer:
-      "Today you download a model file on a computer and copy it over by cable. The file comes directly from its publisher; OFFGRID does not host or redistribute model weights.",
+      "You download one from the Models tab, or copy a file over by cable. Either way the file comes directly from its publisher and is checked against a published checksum; OFFGRID does not host or redistribute model weights.",
   },
   {
     question: "Does this website track me?",

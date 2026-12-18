@@ -20,6 +20,8 @@ export interface ModelFile {
 export type OffgridInferenceEvents = {
   onLoadProgress: (event: { progress: number }) => void;
   onToken: (event: { requestId: string; text: string }) => void;
+  /** `totalBytes` is -1 when the server does not report a size. */
+  onDownloadProgress: (event: { filename: string; receivedBytes: number; totalBytes: number }) => void;
 };
 
 declare class OffgridInferenceModule extends NativeModule<OffgridInferenceEvents> {
@@ -33,6 +35,18 @@ declare class OffgridInferenceModule extends NativeModule<OffgridInferenceEvents
   unloadModel(): Promise<void>;
   generate(requestId: string, messages: ChatMessage[], options: GenerateOptions): Promise<GenerationStats>;
   cancel(): void;
+
+  getFreeStorageBytes(): number;
+  /** Unfinished downloads: file name → bytes received so far. */
+  getPartialDownloads(): Record<string, number>;
+  /**
+   * Downloads a model into the models folder, resuming if a partial file
+   * exists. The file is checked against `sha256` before it becomes usable.
+   */
+  downloadModel(options: { url: string; filename: string; sha256?: string }): Promise<ModelFile>;
+  cancelDownload(filename: string): void;
+  importModel(sourcePath: string, filename: string): Promise<ModelFile>;
+  deleteModel(path: string): Promise<boolean>;
 }
 
 /** Null on platforms where the native engine has not been built yet (iOS, web). */

@@ -30,6 +30,10 @@ set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
 set(LLAMA_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
 # Builds must run on devices other than the build machine.
 set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+# "Repack" converts weights to a CPU-specific layout at load time by copying them into heap memory, which
+# doubles the footprint of a memory-mapped model (measured: 1.21 GB -> 0.57 GB for Qwen3 0.6B Q8_0, same speed).
+# On phones memory is the scarce resource, so weights stay in the mapped file where the OS can page them.
+set(GGML_CPU_REPACK OFF CACHE BOOL "" FORCE)
 if(ANDROID)
     # OpenMP needs a runtime library that is awkward to ship on Android; ggml's own thread pool is used instead.
     set(GGML_OPENMP OFF CACHE BOOL "" FORCE)

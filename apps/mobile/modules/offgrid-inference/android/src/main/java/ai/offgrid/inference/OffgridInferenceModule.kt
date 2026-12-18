@@ -10,6 +10,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -35,6 +36,12 @@ class GenerateOptions : Record {
   @Field val minP: Float = 0.05f
   @Field val repeatPenalty: Float = 1.05f
   @Field val seed: Int = -1
+}
+
+class DownloadOptions : Record {
+  @Field val url: String = ""
+  @Field val filename: String = ""
+  @Field val sha256: String? = null
 }
 
 class InferenceException(code: String, message: String) : CodedException(code, message, null)
@@ -74,7 +81,7 @@ class OffgridInferenceModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("OffgridInference")
 
-    Events("onLoadProgress", "onToken")
+    Events("onLoadProgress", "onToken", "onDownloadProgress")
 
     Function("getBackendVersion") { engine().backendVersion }
 
@@ -102,6 +109,50 @@ class OffgridInferenceModule : Module() {
     }
 
     Function("getModelInfo") { engine?.let { modelInfoMap(it) } }
+
+    Function("getFreeStorageBytes") { modelDirectories().first().usableSpace.toDouble() }
+
+    // Unfinished downloads: file name -> bytes received so far.
+    Function("getPartialDownloads") { ModelFiles.partials(modelDirectories()).mapValues { it.value.toDouble() } }
+
+    AsyncFunction("downloadModel") Coroutine { options: DownloadOptions ->
+      withContext(Dispatchers.IO) {
+        try {
+          val file = ModelFiles.download(options.url, modelDirectories().first(), options.filename, options.sha256) { received, total ->
+            sendEvent(
+              "onDownloadProgress",
+              mapOf("filename" to options.filename, "receivedBytes" to received.toDouble(), "totalBytes" to total.toDouble())
+            )
+          }
+          mapOf("path" to file.absolutePath, "name" to file.name, "sizeBytes" to file.length().toDouble())
+        } catch (e: ModelFileException) {
+          throw InferenceException(e.code, e.message ?: "The download failed.")
+        }
+      }
+    }
+
+    Function("cancelDownload") { filename: String -> ModelFiles.cancel(filename) }
+
+    AsyncFunction("importModel") Coroutine { sourcePath: String, filename: String ->
+      withContext(Dispatchers.IO) {
+        try {
+          val file = ModelFiles.import(File(sourcePath.removePrefix("file://")), modelDirectories().first(), filename)
+          mapOf("path" to file.absolutePath, "name" to file.name, "sizeBytes" to file.length().toDouble())
+        } catch (e: ModelFileException) {
+          throw InferenceException(e.code, e.message ?: "The import failed.")
+        }
+      }
+    }
+
+    AsyncFunction("deleteModel") Coroutine { path: String ->
+      withContext(Dispatchers.IO) {
+        try {
+          ModelFiles.delete(path, modelDirectories())
+        } catch (e: ModelFileException) {
+          throw InferenceException(e.code, e.message ?: "The file could not be deleted.")
+        }
+      }
+    }
 
     AsyncFunction("loadModel") Coroutine { options: LoadOptions ->
       withContext(dispatcher) {
