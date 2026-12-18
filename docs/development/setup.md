@@ -56,3 +56,20 @@ Use an arm64 device or an arm64 emulator image. Performance on an emulator does 
 ## iOS
 
 Requires macOS with Xcode and CocoaPods. iOS inference is not implemented yet.
+
+## Signed release builds
+
+`./gradlew :app:assembleRelease` signs with the debug key unless a release key is supplied. Official APKs are signed
+with a key that is kept outside the repository. To sign with your own key, set these before building:
+
+```sh
+export ORG_GRADLE_PROJECT_OFFGRID_RELEASE_STORE_FILE=/absolute/path/to/your.keystore
+export ORG_GRADLE_PROJECT_OFFGRID_RELEASE_STORE_PASSWORD=...
+export ORG_GRADLE_PROJECT_OFFGRID_RELEASE_KEY_ALIAS=...
+export ORG_GRADLE_PROJECT_OFFGRID_RELEASE_KEY_PASSWORD=...
+```
+
+An APK signed with a different key cannot update an official install; Android requires uninstalling first.
+
+Official releases are signed with the certificate whose SHA-256 fingerprint is
+`C7:B8:61:AF:D0:84:25:52:C4:A3:9F:B5:63:01:AB:15:48:2F:B7:5F:4D:D7:5B:74:7E:9A:FB:60:3B:B2:94:FF`.

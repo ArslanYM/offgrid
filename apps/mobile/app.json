@@ -20,7 +20,12 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -36,7 +41,8 @@
       ],
       "expo-sqlite",
       "./plugins/with-arm64-only",
-      "./plugins/with-dark-navigation-bar"
+      "./plugins/with-dark-navigation-bar",
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "typedRoutes": true
