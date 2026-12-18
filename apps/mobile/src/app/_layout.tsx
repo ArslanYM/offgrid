@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useChat } from '@/state/chat';
 import { color } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,12 +25,20 @@ export default function RootLayout() {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
 
+  // Read saved conversations and reload the last model.
+  useEffect(() => {
+    useChat.getState().init();
+  }, []);
+
   if (!loaded && !error) return null;
 
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="conversations" options={{ presentation: 'modal' }} />
+      </Stack>
     </SafeAreaProvider>
   );
 }

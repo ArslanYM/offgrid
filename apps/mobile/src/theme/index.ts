@@ -1,7 +1,7 @@
-import { color, font, hairline, motion, radius, space, type, type TypeToken } from '@offgrid/design-tokens';
+import { color, font, hairline, motion, radius, space, syntax, type, type TypeToken } from '@offgrid/design-tokens';
 import type { TextStyle } from 'react-native';
 
-export { color, hairline, motion, radius, space };
+export { color, hairline, motion, radius, space, syntax };
 
 /** Font family names as registered with expo-font in the root layout. */
 export const fontFamily = {

@@ -1,4 +1,4 @@
-import { color, motion, radius, space, type } from './index';
+import { color, motion, radius, space, syntax, type } from './index';
 
 const kebab = (s: string) => s.replace(/[A-Z0-9]+/g, (m) => `-${m.toLowerCase()}`).replace(/^-/, '');
 const em = (px: number, size: number) => `${+(px / size).toFixed(4)}em`;
@@ -11,6 +11,7 @@ const em = (px: number, size: number) => `${+(px / size).toFixed(4)}em`;
 export function renderCss(): string {
   const lines: string[] = [];
   for (const [name, value] of Object.entries(color)) lines.push(`--color-${kebab(name)}: ${value};`);
+  for (const [name, value] of Object.entries(syntax)) lines.push(`--color-syntax-${kebab(name)}: ${value};`);
   for (const [name, t] of Object.entries(type)) {
     lines.push(`--text-${name}: ${t.size / 16}rem;`);
     lines.push(`--text-${name}--line-height: ${+(t.lineHeight / t.size).toFixed(4)};`);

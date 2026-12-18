@@ -1,10 +1,14 @@
 import { tokensPerSecond } from '@offgrid/ai-core';
+import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityDot } from '@/components/ActivityDot';
+import { Markdown } from '@/components/Markdown';
 import { ModelPicker } from '@/components/ModelPicker';
 import { Text } from '@/components/Text';
+import { clockTime } from '@/lib/time';
 import { useChat, type Turn } from '@/state/chat';
 import { color, hairline, radius, space, text as textStyles } from '@/theme';
 
@@ -14,37 +18,79 @@ const STOP_NOTES: Record<string, string> = {
   context_full: 'Stopped: the conversation filled the model’s memory. Start a new one to continue.',
 };
 
-function Message({ turn, streaming }: { turn: Turn; streaming: boolean }) {
-  if (turn.role === 'user') {
-    return (
-      <View style={styles.userBubble}>
-        <Text selectable>{turn.content}</Text>
-      </View>
-    );
-  }
-  const waiting = streaming && !turn.content;
+function TextAction({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button">
+      <Text variant="meta" tone="secondary">
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function AssistantMessage({ turn, streaming, isLast }: { turn: Turn; streaming: boolean; isLast: boolean }) {
+  const regenerate = useChat((s) => s.regenerate);
+  const [copied, setCopied] = useState(false);
+  const [showReasoning, setShowReasoning] = useState(false);
   const stats = turn.stats;
+  const thinking = streaming && !turn.content;
+
+  const copy = async () => {
+    await Clipboard.setStringAsync(turn.content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   return (
     <View style={styles.assistant}>
       {turn.reasoning ? (
-        <Text variant="callout" tone="tertiary" selectable numberOfLines={turn.content ? 3 : undefined}>
-          {turn.reasoning}
-        </Text>
+        <Pressable onPress={() => setShowReasoning((v) => !v)} accessibilityRole="button" style={styles.reasoning}>
+          <Text variant="meta" tone="tertiary">
+            {thinking ? 'thinking' : showReasoning ? 'hide reasoning' : 'show reasoning'}
+          </Text>
+          {thinking || showReasoning ? (
+            <Text variant="callout" tone="tertiary" selectable>
+              {turn.reasoning}
+            </Text>
+          ) : null}
+        </Pressable>
       ) : null}
-      {waiting && !turn.reasoning ? <ActivityDot active size={8} /> : null}
-      {turn.content ? <Text selectable>{turn.content}</Text> : null}
+      {thinking && !turn.reasoning ? <ActivityDot active size={8} /> : null}
+      {turn.content ? <Markdown source={turn.content} /> : null}
       {turn.error ? <Text tone="danger">{turn.error}</Text> : null}
-      {stats ? (
-        <Text variant="meta" tone="tertiary">
-          {[
-            `${tokensPerSecond(stats).toFixed(1)} tokens/s`,
-            `${stats.generatedTokens} tokens`,
-            `first after ${(stats.firstTokenMs / 1000).toFixed(1)} s`,
-          ].join('    ')}
-          {stats.stopReason !== 'end' ? `\n${STOP_NOTES[stats.stopReason]}` : ''}
-          {stats.droppedMessages > 0 ? '\nEarlier messages no longer fit and were left out.' : ''}
+      {stats && stats.stopReason !== 'end' ? (
+        <Text variant="callout" tone="secondary">
+          {STOP_NOTES[stats.stopReason]}
         </Text>
       ) : null}
+      {stats && stats.droppedMessages > 0 ? (
+        <Text variant="callout" tone="secondary">
+          Earlier messages no longer fit in the model’s memory and were left out.
+        </Text>
+      ) : null}
+      {!streaming ? (
+        <View style={styles.meta}>
+          <Text variant="meta" tone="tertiary">
+            {clockTime(turn.createdAt)}
+            {stats && stats.generatedTokens > 0 ? `    ${tokensPerSecond(stats).toFixed(1)} tok/s` : ''}
+          </Text>
+          {turn.content ? <TextAction label={copied ? 'copied' : 'copy'} onPress={copy} /> : null}
+          {isLast ? <TextAction label="regenerate" onPress={regenerate} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function UserMessage({ turn }: { turn: Turn }) {
+  return (
+    <View style={styles.user}>
+      <View style={styles.userBubble}>
+        <Text selectable>{turn.content}</Text>
+      </View>
+      <Text variant="meta" tone="tertiary">
+        {clockTime(turn.createdAt)}
+      </Text>
     </View>
   );
 }
@@ -54,6 +100,7 @@ export default function ChatScreen() {
   const model = useChat((s) => s.model);
   const turns = useChat((s) => s.turns);
   const generating = useChat((s) => s.generating);
+  const hasHistory = useChat((s) => s.conversations.length > 0);
   const send = useChat((s) => s.send);
   const stop = useChat((s) => s.stop);
   const newConversation = useChat((s) => s.newConversation);
@@ -88,16 +135,25 @@ export default function ChatScreen() {
             </Pressable>
           ) : null}
         </View>
-        {ready && turns.length > 0 ? (
-          <Pressable onPress={newConversation} accessibilityRole="button" hitSlop={8}>
-            <Text variant="callout" tone="accent">
-              New
-            </Text>
-          </Pressable>
-        ) : null}
+        <View style={styles.headerActions}>
+          {hasHistory ? (
+            <Pressable onPress={() => router.push('/conversations')} accessibilityRole="button" hitSlop={8}>
+              <Text variant="callout" tone="secondary">
+                Recent
+              </Text>
+            </Pressable>
+          ) : null}
+          {turns.length > 0 ? (
+            <Pressable onPress={newConversation} accessibilityRole="button" accessibilityLabel="New conversation" hitSlop={8}>
+              <Text variant="callout" tone="accent">
+                New
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
-      {!ready ? (
+      {!ready && turns.length === 0 ? (
         <View style={styles.picker}>
           <ModelPicker />
         </View>
@@ -109,7 +165,17 @@ export default function ChatScreen() {
             contentContainerStyle={styles.listContent}
             data={turns}
             keyExtractor={(turn) => turn.id}
-            renderItem={({ item, index }) => <Message turn={item} streaming={generating && index === turns.length - 1} />}
+            renderItem={({ item, index }) =>
+              item.role === 'user' ? (
+                <UserMessage turn={item} />
+              ) : (
+                <AssistantMessage
+                  turn={item}
+                  isLast={ready && index === turns.length - 1}
+                  streaming={generating && index === turns.length - 1}
+                />
+              )
+            }
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
@@ -118,33 +184,40 @@ export default function ChatScreen() {
               </Text>
             }
           />
-          <View style={[styles.composer, { paddingBottom: space[3] }]}>
-            <TextInput
-              style={styles.input}
-              value={draft}
-              onChangeText={setDraft}
-              placeholder="Ask anything"
-              placeholderTextColor={color.textTertiary}
-              selectionColor={color.accent}
-              multiline
-              accessibilityLabel="Message"
-            />
-            {generating ? (
-              <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop generating" style={[styles.action, styles.stop]}>
-                <View style={styles.stopIcon} />
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={submit}
-                disabled={!canSend}
-                accessibilityRole="button"
-                accessibilityLabel="Send"
-                style={[styles.action, styles.send, !canSend && styles.sendDisabled]}
-              >
-                <Text style={styles.sendArrow}>↑</Text>
-              </Pressable>
-            )}
-          </View>
+          {ready ? (
+            <View style={styles.composer}>
+              <TextInput
+                style={styles.input}
+                value={draft}
+                onChangeText={setDraft}
+                placeholder="Ask anything"
+                placeholderTextColor={color.textTertiary}
+                selectionColor={color.accent}
+                multiline
+                accessibilityLabel="Message"
+              />
+              {generating ? (
+                <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop generating" style={[styles.action, styles.stop]}>
+                  <View style={styles.stopIcon} />
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={submit}
+                  disabled={!canSend}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send"
+                  style={[styles.action, styles.send, !canSend && styles.sendDisabled]}
+                >
+                  <Text style={[styles.sendArrow, !canSend && { color: color.textTertiary }]}>↑</Text>
+                </Pressable>
+              )}
+            </View>
+          ) : (
+            // A saved conversation is open but no model is loaded to continue it.
+            <View style={styles.needsModel}>
+              <ModelPicker />
+            </View>
+          )}
         </>
       )}
     </KeyboardAvoidingView>
@@ -163,13 +236,15 @@ const styles = StyleSheet.create({
     borderBottomColor: color.border,
   },
   headerText: { flexShrink: 1, gap: 2 },
+  headerActions: { flexDirection: 'row', gap: space[5], paddingTop: space[2] },
   modelLine: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   picker: { flex: 1, paddingTop: space[6] },
+  needsModel: { maxHeight: 280, paddingVertical: space[4], borderTopWidth: hairline, borderTopColor: color.border },
   list: { flex: 1 },
-  listContent: { paddingHorizontal: space[5], paddingVertical: space[5], gap: space[5] },
+  listContent: { paddingHorizontal: space[5], paddingVertical: space[5], gap: space[6] },
   hint: { maxWidth: 320 },
+  user: { alignItems: 'flex-end', gap: space[1] },
   userBubble: {
-    alignSelf: 'flex-end',
     maxWidth: '86%',
     backgroundColor: color.surfaceElevated,
     borderRadius: radius.xl,
@@ -177,13 +252,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[4],
     paddingVertical: space[3],
   },
-  assistant: { gap: space[2], alignItems: 'flex-start' },
+  assistant: { gap: space[3], alignItems: 'flex-start' },
+  reasoning: { gap: space[1], alignSelf: 'stretch' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: space[5] },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: space[2],
     paddingHorizontal: space[4],
     paddingTop: space[2],
+    paddingBottom: space[3],
   },
   input: {
     ...textStyles.body,

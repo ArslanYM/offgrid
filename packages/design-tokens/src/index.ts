@@ -40,6 +40,15 @@ export const color = {
   warning: '#D9B45F',
 } as const;
 
+/** Code colours. Muted on purpose: code should read as text first. */
+export const syntax = {
+  plain: color.textPrimary,
+  comment: color.textTertiary,
+  keyword: color.accent,
+  string: '#D6C48E',
+  number: '#8FC4D6',
+} as const;
+
 export const font = {
   /** System UI on Apple platforms, Inter elsewhere. */
   sans: 'Inter',
@@ -102,7 +111,7 @@ export const motion = {
 
 export const hairline = 1;
 
-export const tokens = { color, font, type, space, radius, motion, hairline } as const;
+export const tokens = { color, syntax, font, type, space, radius, motion, hairline } as const;
 
 export type ColorToken = keyof typeof color;
 export type TypeToken = keyof typeof type;

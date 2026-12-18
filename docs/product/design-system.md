@@ -32,6 +32,10 @@ Rules:
 - `textTertiary` is below WCAG AA for body text; use it only for non-essential metadata.
 - Contrast for primary, secondary and accent text on all three surfaces is enforced by a test.
 
+### Code
+
+Code blocks use `surface` with a hairline border and JetBrains Mono. Highlighting is limited to four roles: comments `textTertiary`, keywords `accent`, strings `#D6C48E`, numbers `#8FC4D6`. Everything else is `textPrimary`.
+
 ## Light and dark mode
 
 OFFGRID is dark-only. There is no light theme and the apps do not follow the system appearance setting. This is a deliberate part of the identity; revisit only with a full second palette, not by inverting values.

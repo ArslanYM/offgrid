@@ -5,16 +5,19 @@
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
+    "@offgrid/ai-core": "workspace:*",
     "@offgrid/design-tokens": "workspace:*",
     "@offgrid/model-manager": "workspace:*",
     "@offgrid/shared-types": "workspace:*",
     "expo": "~58.1.4",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.1",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
@@ -23,7 +26,8 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "zustand": "^5.1.0",
-    "@offgrid/ai-core": "workspace:*"
+    "@offgrid/local-storage": "workspace:*",
+    "@offgrid/conversation-engine": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

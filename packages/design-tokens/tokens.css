@@ -17,6 +17,11 @@
   --color-on-accent: #06110A;
   --color-danger: #E5736B;
   --color-warning: #D9B45F;
+  --color-syntax-plain: #E8EEE9;
+  --color-syntax-comment: #5A635D;
+  --color-syntax-keyword: #72E69A;
+  --color-syntax-string: #D6C48E;
+  --color-syntax-number: #8FC4D6;
   --text-display: 3.5rem;
   --text-display--line-height: 1.0714;
   --text-display--font-weight: 600;
