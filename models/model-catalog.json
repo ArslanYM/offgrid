@@ -112,7 +112,7 @@
       ],
       "minDeviceRamGb": 8,
       "status": "experimental",
-      "summary": "Most capable of the three. Needs a high-memory device and generates more slowly."
+      "summary": "The most capable model listed. Needs a high-memory device and generates more slowly."
     }
   ]
 }

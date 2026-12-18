@@ -47,6 +47,10 @@ The interface is React Native with Expo development builds. State lives in a Zus
 
 Conversations, messages and settings are stored in SQLite on the device, through `packages/local-storage`. The same storage code runs in tests against a real SQLite database. There is no sync and no server.
 
+## Library
+
+Documents in the library are split into passages of about 900 characters and every word is recorded in an index table in the same SQLite database. A question is matched against that index and passages are ranked with BM25, a standard keyword-relevance score. The splitting, word handling and ranking are plain TypeScript in `packages/knowledge`, tested without a device. The best three passages are placed in the system message for that reply. No embedding model is used yet, so matching is by word and not by meaning.
+
 ## Shared packages
 
 | Package | Purpose |

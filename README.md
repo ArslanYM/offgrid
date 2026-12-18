@@ -2,7 +2,7 @@
 
 OFFGRID is an open-source AI assistant that runs language models directly on your phone. Once a model is on the device, it needs no internet connection, no account and no API key. Nothing you type leaves the device.
 
-> **Status: early development.** An [alpha APK for Android](https://github.com/ArslanYM/offgrid/releases/tag/v0.1.0-alpha.1) is available. This README says what is built, what is in progress and what is planned, and is updated as that changes.
+> **Status: early development.** An [alpha APK for Android](https://github.com/ArslanYM/offgrid/releases/tag/v0.2.0-alpha.1) is available. This README says what is built, what is in progress and what is planned, and is updated as that changes.
 
 ## What exists today
 
@@ -15,9 +15,11 @@ OFFGRID is an open-source AI assistant that runs language models directly on you
 | On-device inference on Android (llama.cpp) | Built; verified on an arm64 emulator in airplane mode and on one real phone (Snapdragon 4 Gen 2, 4 GB: 8.6 tokens/s in the app with Qwen3 0.6B, airplane mode on; in-app download works). More devices needed |
 | Chat with streaming, saved conversations, Markdown and code | Built; same testing state |
 | Model download in the app (resumable, checksum-verified), delete | Built; same testing state |
-| Importing a GGUF with a file picker, generation settings | Planned |
+| Importing a GGUF with the system file picker | Built; tested on the emulator |
+| Offline library: save text documents, keyword search on the device, answers that list their sources | Built; tested on the emulator. Text, Markdown, HTML, CSV and JSON; no PDF yet; matches words, not meaning |
+| Generation settings | Planned |
 | iOS inference | Planned |
-| Offline knowledge library, local tools | Planned |
+| Semantic search and PDF in the library, local tools | Planned |
 
 ## Repository layout
 
@@ -28,6 +30,8 @@ apps/
 packages/
   design-tokens/   Colours, type, spacing — one source for app and website
   model-manager/   Model catalog access and device-fit helpers
+  knowledge/       Library search: passages, word index, ranking
+  local-storage/   SQLite storage for conversations and the library
   shared-types/    Types shared across the workspace
 models/
   model-catalog.json   Models OFFGRID is tested with: source, licence, size, SHA-256

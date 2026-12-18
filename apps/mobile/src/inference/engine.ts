@@ -9,6 +9,7 @@ import {
   type ModelInfo,
 } from '@offgrid/ai-core';
 import type { ChatMessage } from '@offgrid/shared-types';
+import { errorText } from '@/lib/errors';
 import Native, { type DeviceInfo, type ModelFile } from '../../modules/offgrid-inference';
 
 const unavailable = () =>
@@ -17,7 +18,7 @@ const unavailable = () =>
 const toInferenceError = (error: unknown): InferenceError => {
   if (error instanceof InferenceError) return error;
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
-  return new InferenceError((code as InferenceErrorCode) ?? 'ERR_UNKNOWN', message ?? String(error));
+  return new InferenceError((code as InferenceErrorCode) ?? 'ERR_UNKNOWN', errorText(message ?? error));
 };
 
 let nextRequest = 0;

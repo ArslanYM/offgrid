@@ -47,7 +47,23 @@ describe('migrations', () => {
     expect(await migrate(db)).toBe(migrations.length);
     expect(await migrate(db)).toBe(migrations.length);
     const tables = await db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
-    expect(tables.map((t) => t.name)).toEqual(['conversations', 'messages', 'settings']);
+    expect(tables.map((t) => t.name)).toEqual(['chunks', 'conversations', 'documents', 'messages', 'postings', 'settings']);
+  });
+
+  it('upgrades a database written by the first release without losing its conversations', async () => {
+    const db = nodeDriver();
+    await db.exec(migrations[0]!);
+    await db.exec('PRAGMA user_version = 1');
+    await db.run("INSERT INTO conversations (id, title, created_at, updated_at) VALUES ('c1', 'Old chat', 1, 1)");
+    await db.run(
+      "INSERT INTO messages (id, conversation_id, role, content, created_at, position) VALUES ('m1', 'c1', 'user', 'Hello', 1, 0)",
+    );
+    const store = await Store.open(db);
+    expect((await store.listConversations())[0]?.title).toBe('Old chat');
+    const [message] = await store.getMessages('c1');
+    expect(message?.content).toBe('Hello');
+    expect(message?.sources).toEqual([]);
+    expect(await store.listDocuments()).toEqual([]);
   });
 
   it('refuses data from a newer version instead of corrupting it', async () => {
@@ -146,6 +162,101 @@ describe('Store', () => {
     await first.createConversation('c1', 'Persistent', 1);
     const second = await Store.open(nodeDriver(raw));
     expect((await second.listConversations())[0]?.title).toBe('Persistent');
+  });
+});
+
+describe('library', () => {
+  let store: Store;
+  beforeEach(async () => {
+    store = await Store.open(nodeDriver());
+  });
+
+  const water = [
+    '# Boiling',
+    'Bring water to a rolling boil for one minute. Boiling kills bacteria, viruses and parasites.',
+    '# Chemical treatment',
+    'Iodine tablets disinfect clear water in thirty minutes. Chlorine bleach also works: two drops per litre.',
+    '# Filtering',
+    'A cloth filter removes sediment but not germs. Filter cloudy water before treating it.',
+  ].join('\n\n');
+  const fire = '# Tinder\n\nKeep tinder dry. Birch bark lights even when damp.\n\n# Safety\n\nClear the ground around a fire.';
+
+  const add = (id: string, title: string, text: string, createdAt: number) =>
+    store.addDocument({ id, title, sourceName: `${id}.md`, text, createdAt });
+
+  it('stores a document as passages and lists it', async () => {
+    const document = await add('d1', 'Water', water, 10);
+    expect(document.chunkCount).toBe(3);
+    expect(document.charCount).toBe(water.length);
+    await add('d2', 'Fire', fire, 20);
+    expect((await store.listDocuments()).map((d) => d.title)).toEqual(['Fire', 'Water']);
+    const passages = await store.getDocumentPassages('d1');
+    expect(passages).toHaveLength(3);
+    expect(passages[0]).toMatch(/^# Boiling/);
+  });
+
+  it('finds the passage that answers a question, across word forms', async () => {
+    await add('d1', 'Water', water, 10);
+    await add('d2', 'Fire', fire, 20);
+    const [best] = await store.searchLibrary('How long should I boil water?');
+    expect(best?.title).toBe('Water');
+    expect(best?.text).toMatch(/rolling boil for one minute/);
+
+    const [iodine] = await store.searchLibrary('iodine tablet');
+    expect(iodine?.text).toMatch(/Iodine tablets/);
+    expect(iodine?.position).toBe(1);
+
+    const [tinder] = await store.searchLibrary('what lights when damp');
+    expect(tinder?.title).toBe('Fire');
+  });
+
+  it('returns nothing when no word matches, or the question has no searchable words', async () => {
+    await add('d1', 'Water', water, 10);
+    expect(await store.searchLibrary('quantum chromodynamics')).toEqual([]);
+    expect(await store.searchLibrary('how do I')).toEqual([]);
+    expect(await store.searchLibrary('')).toEqual([]);
+  });
+
+  it('honours the limit and orders by relevance', async () => {
+    await add('d1', 'Water', water, 10);
+    const hits = await store.searchLibrary('water', 2);
+    expect(hits).toHaveLength(2);
+    expect(hits[0]!.score).toBeGreaterThanOrEqual(hits[1]!.score);
+  });
+
+  it('removes every trace of a deleted document', async () => {
+    await add('d1', 'Water', water, 10);
+    await add('d2', 'Fire', fire, 20);
+    await store.deleteDocument('d1');
+    expect((await store.listDocuments()).map((d) => d.id)).toEqual(['d2']);
+    expect(await store.searchLibrary('iodine')).toEqual([]);
+    expect((await store.searchLibrary('tinder'))[0]?.title).toBe('Fire');
+    expect(await store.getDocumentPassages('d1')).toEqual([]);
+  });
+
+  it('indexes a large document in batches', async () => {
+    const big = Array.from({ length: 400 }, (_v, i) => `Section ${i}. Entry number${i} describes item${i} in detail with unique token${i}.`).join('\n\n');
+    const document = await add('big', 'Big', big, 1);
+    expect(document.chunkCount).toBeGreaterThan(10);
+    const [hit] = await store.searchLibrary('token377');
+    expect(hit?.text).toContain('token377');
+  });
+
+  it('refuses a document with no text and stores nothing', async () => {
+    await expect(add('empty', 'Empty', '  \n ', 1)).rejects.toThrow(/no text/);
+    expect(await store.listDocuments()).toEqual([]);
+  });
+
+  it('keeps the sources a reply was given', async () => {
+    await store.createConversation('c1', 'Question', 1);
+    await store.appendMessage('c1', {
+      ...message('m1', 'assistant', 'Boil it [1].', 2),
+      sources: [{ documentId: 'd1', title: 'Water', position: 0 }],
+    });
+    await store.appendMessage('c1', message('m2', 'user', 'Thanks', 3));
+    const [first, second] = await store.getMessages('c1');
+    expect(first?.sources).toEqual([{ documentId: 'd1', title: 'Water', position: 0 }]);
+    expect(second?.sources).toEqual([]);
   });
 });
 

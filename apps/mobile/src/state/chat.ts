@@ -1,8 +1,11 @@
 import { ReasoningSplitter, tokensPerSecond, type GenerationStats, type ModelInfo } from '@offgrid/ai-core';
-import type { ConversationSummary, StoredMessage } from '@offgrid/local-storage';
+import { contextPrompt } from '@offgrid/knowledge';
+import type { ConversationSummary, MessageSource, StoredMessage } from '@offgrid/local-storage';
 import type { ChatMessage } from '@offgrid/shared-types';
 import { create } from 'zustand';
+import { errorText } from '@/lib/errors';
 import { success } from '@/lib/haptics';
+import { useLibrary } from './library';
 import { usePrefs } from './prefs';
 import { engine, getDeviceInfo, listModelFiles, type ModelFile } from '@/inference/engine';
 import { isTooLarge } from '@/lib/fit';
@@ -19,7 +22,12 @@ export interface Turn {
   model: string | null;
   stats: GenerationStats | null;
   error: string | null;
+  /** Library passages this reply was given to answer from. */
+  sources: MessageSource[];
 }
+
+/** How many library passages are given to the model with a question. */
+const LIBRARY_PASSAGES = 3;
 
 export type ModelState =
   | { status: 'none' }
@@ -69,11 +77,11 @@ const toTurn = (m: StoredMessage<GenerationStats>): Turn => ({
   createdAt: m.createdAt,
   model: m.model,
   stats: m.stats,
+  sources: m.sources,
   // A reply with no result and no error was cut off by the app closing.
   error: m.error ?? (m.role === 'assistant' && !m.stats ? 'This reply was interrupted.' : null),
 });
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export const useChat = create<ChatState>((set, get) => {
   const refreshConversations = async () => set({ conversations: await (await getStore()).listConversations() });
@@ -91,9 +99,23 @@ export const useChat = create<ChatState>((set, get) => {
       .map((t) => ({ role: t.role, content: t.content }));
     // Qwen3 reasons at length before every answer unless told not to, which is slow on a phone.
     // "/no_think" is the switch its chat template documents; other models are left alone.
-    if (!usePrefs.getState().thinking && /qwen3/i.test(model.info.description)) {
-      messages.unshift({ role: 'system', content: '/no_think' });
+    const noThink = !usePrefs.getState().thinking && /qwen3/i.test(model.info.description);
+
+    // With the library on, find the saved passages that share words with the question and hand them
+    // to the model alongside it. The search and the passages never leave the device.
+    let sources: MessageSource[] = [];
+    const system: string[] = [];
+    const question = [...get().turns].reverse().find((t) => t.role === 'user')?.content;
+    const library = useLibrary.getState();
+    if (question && library.useInChat && library.documents.length > 0) {
+      const hits = await (await getStore()).searchLibrary(question, LIBRARY_PASSAGES);
+      if (hits.length > 0) {
+        system.push(contextPrompt(hits));
+        sources = hits.map((hit) => ({ documentId: hit.documentId, title: hit.title, position: hit.position }));
+      }
     }
+    if (noThink) system.push('/no_think');
+    if (system.length > 0) messages.unshift({ role: 'system', content: system.join('\n\n') });
 
     const turn: Turn = {
       id: newId(),
@@ -104,6 +126,7 @@ export const useChat = create<ChatState>((set, get) => {
       model: model.info.description,
       stats: null,
       error: null,
+      sources,
     };
     set({ turns: [...get().turns, turn], generating: true });
     const store = await getStore();
@@ -202,7 +225,7 @@ export const useChat = create<ChatState>((set, get) => {
         await store.createConversation(conversationId, prompt, now);
         set({ conversationId });
       }
-      const turn: Turn = { id: newId(), role: 'user', content: prompt, reasoning: '', createdAt: now, model: null, stats: null, error: null };
+      const turn: Turn = { id: newId(), role: 'user', content: prompt, reasoning: '', createdAt: now, model: null, stats: null, error: null, sources: [] };
       set({ turns: [...get().turns, turn] });
       await store.appendMessage(conversationId, turn);
       await reply();

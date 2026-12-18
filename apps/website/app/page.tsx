@@ -45,8 +45,7 @@ const features: Array<{ title: string; body: string; state?: "Planned" }> = [
   },
   {
     title: "A library that travels with you",
-    body: "Import documents and reference material, search them on the device, and get answers that cite their source.",
-    state: "Planned",
+    body: "Save notes and reference text, search them on the device, and get answers that list the documents they came from.",
   },
   {
     title: "Tools that ask first",
@@ -66,11 +65,11 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
   },
   {
     state: "In progress",
-    items: ["Android app: streaming chat, saved conversations and model downloads work; running on one real phone so far, more devices to test"],
+    items: ["Android app: chat, model downloads and the document library work; running on one real phone so far, more devices to test"],
   },
   {
     state: "Planned",
-    items: ["iOS", "Offline knowledge library", "Local tools with permissions", "macOS and Windows"],
+    items: ["iOS", "PDF and search by meaning in the library", "Local tools with permissions", "macOS and Windows"],
   },
 ];
 

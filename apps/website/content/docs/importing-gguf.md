@@ -9,7 +9,9 @@ OFFGRID runs models in the GGUF format through llama.cpp, so most chat models pu
 
 ## How to import
 
-Copy the `.gguf` file into the app's models folder, exactly as described in [installing models](/docs/installing-models/). Any file ending in `.gguf` in that folder is listed in the Chat tab. A file picker for importing from inside the app is planned.
+If the file is already on the phone, open the Models tab, scroll to **Use a file you already have** and choose it. OFFGRID copies it into its own folder, so you need free storage for a second copy until you delete the original. Files that are not GGUF are refused.
+
+From a computer, copy the `.gguf` file into the app's models folder, as described in [installing models](/docs/installing-models/). Any file ending in `.gguf` in that folder is listed in the Chat tab.
 
 ## Choosing a file that will work
 

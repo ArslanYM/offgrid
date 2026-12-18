@@ -5,7 +5,7 @@ section: Models
 order: 6
 ---
 
-Whether a model runs well depends mostly on memory, then on the processor. The figures below are maintainer estimates; they will be replaced with measurements from real devices as testing proceeds.
+Whether a model runs well depends mostly on memory, then on the processor. The memory figures below are maintainer estimates. Measured speeds are listed further down, with the device they were measured on.
 
 ## Memory
 
@@ -21,6 +21,15 @@ The whole model file is held in memory while in use, plus working memory that gr
 If a model is too large, one of two things happens. Android may close OFFGRID while the model is loading or partway through a reply. Or the model loads and then answers extremely slowly, because the system keeps moving parts of it between memory and storage. On a phone with 4 GB of memory, the 1.83 GB Qwen3 1.7B file loaded and then did not finish one answer in five minutes. Neither is a crash in the model. Choose a smaller one; the app warns before loading a model that is too large for the device.
 
 ## Speed
+
+Measured so far, on one phone (Snapdragon 4 Gen 2, 4 GB of memory, Android 15), processor only:
+
+| Model | Speed | How it was measured |
+| --- | --- | --- |
+| Qwen3 0.6B (Q8_0) | 15.4 tokens/s | Engine alone, average of three runs |
+| Qwen3 1.7B compact (Q4_K_M) | 7.4 tokens/s | Engine alone, two runs |
+
+The app is somewhat slower than the engine alone because it also draws the screen. Settings has a **Measure speed** button that reports the figure for your device; please include it in bug reports.
 
 Speed is reported under each reply in tokens per second; a token is roughly three-quarters of a word. Things that affect it:
 

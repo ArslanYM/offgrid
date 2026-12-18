@@ -1,6 +1,6 @@
 {
   "name": "@offgrid/mobile",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
@@ -8,6 +8,7 @@
     "@offgrid/ai-core": "workspace:*",
     "@offgrid/conversation-engine": "workspace:*",
     "@offgrid/design-tokens": "workspace:*",
+    "@offgrid/knowledge": "workspace:*",
     "@offgrid/local-storage": "workspace:*",
     "@offgrid/model-manager": "workspace:*",
     "@offgrid/shared-types": "workspace:*",

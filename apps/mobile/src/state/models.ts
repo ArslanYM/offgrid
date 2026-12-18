@@ -3,6 +3,7 @@ import type { CatalogModel } from '@offgrid/shared-types';
 import * as DocumentPicker from 'expo-document-picker';
 import { create } from 'zustand';
 import Native, { type DeviceInfo, type ModelFile } from '../../modules/offgrid-inference';
+import { errorText } from '@/lib/errors';
 import { success } from '@/lib/haptics';
 import { useChat } from './chat';
 
@@ -31,7 +32,6 @@ interface ModelsState {
   remove(file: ModelFile): Promise<void>;
 }
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export const useModels = create<ModelsState>((set, get) => {
   const setDownload = (filename: string, download: Download | null) => {

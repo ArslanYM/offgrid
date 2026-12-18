@@ -35,6 +35,36 @@ export const migrations: string[] = [
     value  TEXT NOT NULL
   );
   `,
+  // 2 — library: documents, their passages and a word index; sources cited by a reply
+  `
+  CREATE TABLE documents (
+    id           TEXT PRIMARY KEY,
+    title        TEXT NOT NULL,
+    source_name  TEXT,
+    char_count   INTEGER NOT NULL,
+    chunk_count  INTEGER NOT NULL,
+    created_at   INTEGER NOT NULL
+  );
+
+  CREATE TABLE chunks (
+    id           INTEGER PRIMARY KEY,
+    document_id  TEXT NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    position     INTEGER NOT NULL,
+    text         TEXT NOT NULL,
+    term_count   INTEGER NOT NULL
+  );
+  CREATE INDEX chunks_document ON chunks (document_id, position);
+
+  CREATE TABLE postings (
+    term       TEXT NOT NULL,
+    chunk_id   INTEGER NOT NULL REFERENCES chunks (id) ON DELETE CASCADE,
+    frequency  INTEGER NOT NULL,
+    PRIMARY KEY (term, chunk_id)
+  ) WITHOUT ROWID;
+  CREATE INDEX postings_chunk ON postings (chunk_id);
+
+  ALTER TABLE messages ADD COLUMN sources TEXT;
+  `,
 ];
 
 export async function migrate(db: SqlDriver): Promise<number> {

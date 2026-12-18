@@ -6,7 +6,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextIn
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityDot } from '@/components/ActivityDot';
 import { Appear } from '@/components/Appear';
-import { ArrowUpIcon } from '@/components/icons';
+import { ArrowUpIcon, LibraryIcon } from '@/components/icons';
 import { Logo } from '@/components/Logo';
 import { Markdown } from '@/components/Markdown';
 import { ModelPicker } from '@/components/ModelPicker';
@@ -15,6 +15,7 @@ import { Text } from '@/components/Text';
 import { tap } from '@/lib/haptics';
 import { clockTime } from '@/lib/time';
 import { useChat, type Turn } from '@/state/chat';
+import { useLibrary } from '@/state/library';
 import { color, hairline, radius, space, text as textStyles } from '@/theme';
 
 /** Starting points offered in an empty conversation. Tapping one sends it. */
@@ -72,6 +73,26 @@ function AssistantMessage({ turn, streaming, isLast }: { turn: Turn; streaming: 
       ) : null}
       {thinking && !turn.reasoning ? <ActivityDot active size={8} /> : null}
       {turn.content ? <Markdown source={turn.content} /> : null}
+      {turn.sources.length > 0 ? (
+        <View style={styles.sources}>
+          <Text variant="meta" tone="tertiary">
+            given from your library
+          </Text>
+          {turn.sources.map((source, i) => (
+            <Pressable
+              key={`${source.documentId}:${source.position}`}
+              onPress={() => router.push({ pathname: '/document/[id]', params: { id: source.documentId, passage: String(source.position) } })}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${source.title}, passage ${source.position + 1}`}
+              hitSlop={6}
+            >
+              <Text variant="meta" tone="secondary" numberOfLines={1}>
+                [{i + 1}] {source.title}, passage {source.position + 1}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {turn.error ? <Text tone="danger">{turn.error}</Text> : null}
       {stats && stats.stopReason !== 'end' ? (
         <Text variant="callout" tone="secondary">
@@ -120,6 +141,9 @@ export default function ChatScreen() {
   const stop = useChat((s) => s.stop);
   const newConversation = useChat((s) => s.newConversation);
   const unloadModel = useChat((s) => s.unloadModel);
+  const hasLibrary = useLibrary((s) => s.documents.length > 0);
+  const useInChat = useLibrary((s) => s.useInChat);
+  const setUseInChat = useLibrary((s) => s.setUseInChat);
   const [draft, setDraft] = useState('');
   const list = useRef<FlatList<Turn>>(null);
 
@@ -227,6 +251,21 @@ export default function ChatScreen() {
               </View>
             }
           />
+          {ready && hasLibrary ? (
+            <Pressable
+              onPress={() => setUseInChat(!useInChat)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: useInChat }}
+              accessibilityLabel="Answer using your library"
+              hitSlop={6}
+              style={styles.libraryLine}
+            >
+              <LibraryIcon color={useInChat ? color.accent : color.textTertiary} size={14} />
+              <Text variant="meta" tone={useInChat ? 'secondary' : 'tertiary'}>
+                {useInChat ? 'library on' : 'library off'}
+              </Text>
+            </Pressable>
+          ) : null}
           {ready ? (
             <View style={styles.composer}>
               <TextInput
@@ -310,6 +349,8 @@ const styles = StyleSheet.create({
   assistant: { gap: space[3], alignItems: 'flex-start' },
   reasoning: { gap: space[1], alignSelf: 'stretch' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space[5] },
+  sources: { gap: space[1], alignSelf: 'stretch' },
+  libraryLine: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[5], paddingTop: space[2] },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
