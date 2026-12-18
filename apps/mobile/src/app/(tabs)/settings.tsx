@@ -14,6 +14,25 @@ export default function SettingsScreen() {
   const count = useChat((s) => s.conversations.length);
   const deleteAll = useChat((s) => s.deleteAllConversations);
   const [confirming, setConfirming] = useState(false);
+  const model = useChat((s) => s.model);
+  const busy = useChat((s) => s.generating);
+  const measureSpeed = useChat((s) => s.measureSpeed);
+  const [speed, setSpeed] = useState<{ model: string; value: number | null } | 'measuring' | null>(null);
+  const measure = async () => {
+    if (model.status !== 'ready' || busy) return;
+    setSpeed('measuring');
+    setSpeed({ model: model.info.description, value: await measureSpeed() });
+  };
+  const speedText =
+    speed === 'measuring'
+      ? 'measuring…'
+      : speed
+        ? speed.value
+          ? `${speed.value.toFixed(1)} tok/s`
+          : 'failed'
+        : model.status === 'ready'
+          ? 'not measured'
+          : 'load a model first';
 
   return (
     <Screen title="Settings">
@@ -22,6 +41,13 @@ export default function SettingsScreen() {
         footer="When on, models that support it reason step by step before answering. Answers take longer and can be better on hard questions."
       >
         <SwitchRow label="Think before answering" value={thinking} onChange={setThinking} last />
+      </Section>
+      <Section
+        title="Speed"
+        footer="Generates a fixed 128-token passage with the loaded model and nothing on screen. Useful for comparing devices and for bug reports. Takes up to a minute."
+      >
+        <Row label={speed && speed !== 'measuring' ? speed.model : 'This device'} value={speedText} />
+        <ActionRow label="Measure speed" onPress={measure} last />
       </Section>
       <Section title="Conversations" footer="Conversations are stored only on this device. Deleting them cannot be undone.">
         <Row label="Saved" value={String(count)} />

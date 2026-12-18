@@ -6,6 +6,7 @@
 #include "offgrid/engine.h"
 
 #include "llama.h"
+#include "ggml-cpu.h"
 #include "utf8.h"
 
 #include <cstdlib>
@@ -71,6 +72,9 @@ struct og_engine {
     llama_model * model = nullptr;
     llama_context * ctx = nullptr;
     llama_batch_ext * batch = nullptr;
+    // Worker threads kept for the life of the model. Without a pool, ggml starts and joins a fresh set of
+    // threads for every token, and on phones new threads begin on slow cores at a low clock speed.
+    ggml_threadpool * threadpool = nullptr;
     const llama_vocab * vocab = nullptr;
     uint32_t n_batch = 0;
 
@@ -97,6 +101,8 @@ void unload_locked(og_engine * e) {
     e->loaded = false;
     if (e->batch) llama_batch_ext_free(e->batch);
     if (e->ctx) llama_free(e->ctx);
+    if (e->threadpool) ggml_threadpool_free(e->threadpool);
+    e->threadpool = nullptr;
     if (e->model) llama_model_free(e->model);
     e->batch = nullptr;
     e->ctx = nullptr;
@@ -262,6 +268,14 @@ og_status og_engine_load(og_engine * e, const og_load_params * params, og_progre
         unload_locked(e);
         return fail(e, OG_ERROR_MODEL_LOAD, "Could not create an inference context. The device may not have enough free memory for this model.");
     }
+    if (n_threads > 1) {
+        ggml_threadpool_params tp = ggml_threadpool_params_default(n_threads);
+        // Start asleep; the pool is woken for each reply and put back to sleep after it, so an idle
+        // model costs no processor time.
+        tp.paused = true;
+        e->threadpool = ggml_threadpool_new(&tp);
+        if (e->threadpool) llama_attach_threadpool(e->ctx, e->threadpool, e->threadpool);
+    }
     e->batch = llama_batch_ext_init(e->ctx);
     e->n_batch = llama_n_batch(e->ctx);
 
@@ -306,6 +320,13 @@ og_status og_engine_generate(og_engine * e, const og_message * messages, size_t 
     if (!e->ctx) return fail(e, OG_ERROR_NO_MODEL, "No model is loaded.");
     e->cancel = false;
     e->last_error.clear();
+
+    // Wake the worker threads for this reply only; every way out of this function puts them back to sleep.
+    struct PoolAwake {
+        ggml_threadpool * pool;
+        explicit PoolAwake(ggml_threadpool * p) : pool(p) { if (pool) ggml_threadpool_resume(pool); }
+        ~PoolAwake() { if (pool) ggml_threadpool_pause(pool); }
+    } awake{e->threadpool};
 
     const og_generate_params p = params ? *params : og_generate_default_params();
     const auto started = Clock::now();

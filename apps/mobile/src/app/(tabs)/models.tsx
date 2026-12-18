@@ -54,7 +54,8 @@ function ModelActions({ file, onRemove }: { file: ModelFile; onRemove: () => voi
 }
 
 export default function ModelsScreen() {
-  const { device, freeStorageBytes, files, downloads, refresh, download, cancelDownload, remove } = useModels();
+  const { device, freeStorageBytes, files, downloads, importing, importError, refresh, download, cancelDownload, importFromDevice, remove } =
+    useModels();
   useFocusEffect(useCallback(refresh, [refresh]));
 
   const [sheet, setSheet] = useState<{ title: string; message: string; actions: SheetAction[] } | null>(null);
@@ -182,6 +183,31 @@ export default function ModelsScreen() {
           ))}
         </>
       ) : null}
+
+      <View style={styles.model}>
+        <Text variant="title3">Use a file you already have</Text>
+        <Text tone="secondary">
+          Pick a GGUF model from this device’s storage. It is copied into OFFGRID and checked to be a GGUF file. Models
+          from outside the list above are not verified or tested by this project.
+        </Text>
+        {importing ? (
+          <>
+            <Progress download={{ ...importing, status: 'downloading' }} />
+            <View style={styles.actions}>
+              <Button label="Cancel" onPress={() => cancelDownload(importing.filename)} />
+            </View>
+          </>
+        ) : (
+          <View style={styles.actions}>
+            <Button label="Choose a file" onPress={importFromDevice} />
+          </View>
+        )}
+        {importError ? (
+          <Text variant="callout" tone="danger">
+            {importError}
+          </Text>
+        ) : null}
+      </View>
 
       {device ? (
         <Text variant="caption" tone="tertiary" style={styles.footnote}>

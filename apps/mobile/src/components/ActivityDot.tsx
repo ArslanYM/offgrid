@@ -1,30 +1,32 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing } from 'react-native';
-import { color, motion } from '@/theme';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { color } from '@/theme';
 
-/** The one continuous animation in the app: pulses only while the engine is working. */
+/** How long the dot stays in each state while the engine is working. */
+const BLINK_MS = 600;
+
+/**
+ * Shows that the engine is working by blinking like a terminal cursor.
+ *
+ * It switches between two states instead of fading. A fade redraws the screen
+ * on every frame for as long as a reply takes, and that drawing competes with
+ * the model for the same few processor cores.
+ */
 export function ActivityDot({ active, size = 6 }: { active: boolean; size?: number }) {
-  const opacity = useRef(new Animated.Value(1)).current;
+  const [dim, setDim] = useState(false);
 
   useEffect(() => {
     if (!active) {
-      opacity.setValue(1);
+      setDim(false);
       return;
     }
-    const half = motion.pulse / 2;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.3, duration: half, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 1, duration: half, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [active, opacity]);
+    const timer = setInterval(() => setDim((value) => !value), BLINK_MS);
+    return () => clearInterval(timer);
+  }, [active]);
 
   return (
-    <Animated.View
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.accent, opacity }}
+    <View
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.accent, opacity: dim ? 0.3 : 1 }}
     />
   );
 }

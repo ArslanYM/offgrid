@@ -2,6 +2,7 @@ package ai.offgrid.inference
 
 import android.app.ActivityManager
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
@@ -81,7 +82,7 @@ class OffgridInferenceModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("OffgridInference")
 
-    Events("onLoadProgress", "onToken", "onDownloadProgress")
+    Events("onLoadProgress", "onToken", "onDownloadProgress", "onImportProgress")
 
     Function("getBackendVersion") { engine().backendVersion }
 
@@ -140,6 +141,31 @@ class OffgridInferenceModule : Module() {
           mapOf("path" to file.absolutePath, "name" to file.name, "sizeBytes" to file.length().toDouble())
         } catch (e: ModelFileException) {
           throw InferenceException(e.code, e.message ?: "The import failed.")
+        }
+      }
+    }
+
+    // Copies a file chosen in the system file picker (a content:// address) into the models folder.
+    AsyncFunction("importModelFromUri") Coroutine { uri: String, filename: String, sizeBytes: Double ->
+      withContext(Dispatchers.IO) {
+        try {
+          val input = context.contentResolver.openInputStream(Uri.parse(uri))
+            ?: throw ModelFileException("ERR_IMPORT", "The selected file could not be opened.")
+          val file = input.use {
+            ModelFiles.importStream(it, sizeBytes.toLong(), modelDirectories().first(), filename) { copied, total ->
+              sendEvent(
+                "onImportProgress",
+                mapOf("filename" to filename, "receivedBytes" to copied.toDouble(), "totalBytes" to total.toDouble())
+              )
+            }
+          }
+          mapOf("path" to file.absolutePath, "name" to file.name, "sizeBytes" to file.length().toDouble())
+        } catch (e: ModelFileException) {
+          throw InferenceException(e.code, e.message ?: "The import failed.")
+        } catch (e: SecurityException) {
+          throw InferenceException("ERR_IMPORT", "OFFGRID was not allowed to read that file.")
+        } catch (e: java.io.FileNotFoundException) {
+          throw InferenceException("ERR_IMPORT", "The selected file could not be opened.")
         }
       }
     }

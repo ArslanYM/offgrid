@@ -36,3 +36,21 @@ export function fitFor(model: CatalogModel, deviceRamBytes: number): Fit {
   if (ramGb < model.minDeviceRamGb) return 'too-large';
   return ramGb >= model.minDeviceRamGb + 2 ? 'comfortable' : 'tight';
 }
+
+/**
+ * The name a model file picked by the user is saved under, or null if the
+ * file is not a GGUF model. File pickers return names with spaces, brackets
+ * and other characters; the models folder only holds plain names, so anything
+ * else becomes a hyphen.
+ */
+export function safeModelFilename(name: string): string | null {
+  const base = name.trim().split(/[\\/]/).pop() ?? '';
+  if (!/\.gguf$/i.test(base)) return null;
+  const stem = base
+    .slice(0, -'.gguf'.length)
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/^[^A-Za-z0-9]+/, '')
+    .replace(/-+$/, '')
+    .slice(0, 150);
+  return stem ? `${stem}.gguf` : null;
+}

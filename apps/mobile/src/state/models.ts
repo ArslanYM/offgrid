@@ -1,5 +1,6 @@
-import { defaultFile } from '@offgrid/model-manager';
+import { defaultFile, safeModelFilename } from '@offgrid/model-manager';
 import type { CatalogModel } from '@offgrid/shared-types';
+import * as DocumentPicker from 'expo-document-picker';
 import { create } from 'zustand';
 import Native, { type DeviceInfo, type ModelFile } from '../../modules/offgrid-inference';
 import { success } from '@/lib/haptics';
@@ -19,9 +20,14 @@ interface ModelsState {
   files: ModelFile[];
   /** Downloads in progress or interrupted, by file name. */
   downloads: Record<string, Download>;
+  /** A file being copied in from the system file picker. */
+  importing: { filename: string; receivedBytes: number; totalBytes: number } | null;
+  importError: string | null;
   refresh(): void;
   download(model: CatalogModel): Promise<void>;
   cancelDownload(filename: string): void;
+  /** Opens the system file picker and copies the chosen GGUF file into the models folder. */
+  importFromDevice(): Promise<void>;
   remove(file: ModelFile): Promise<void>;
 }
 
@@ -40,7 +46,13 @@ export const useModels = create<ModelsState>((set, get) => {
     if (current?.status === 'downloading') setDownload(filename, { ...current, receivedBytes, totalBytes });
   });
 
+  Native?.addListener('onImportProgress', ({ filename, receivedBytes, totalBytes }) => {
+    if (get().importing?.filename === filename) set({ importing: { filename, receivedBytes, totalBytes } });
+  });
+
   return {
+    importing: null,
+    importError: null,
     device: null,
     freeStorageBytes: 0,
     files: [],
@@ -86,6 +98,30 @@ export const useModels = create<ModelsState>((set, get) => {
 
     cancelDownload(filename) {
       Native?.cancelDownload(filename);
+    },
+
+    async importFromDevice() {
+      if (!Native || get().importing) return;
+      set({ importError: null });
+      // The file is read where it is; copying it to a cache first would need twice the storage.
+      const picked = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: false, multiple: false });
+      const asset = picked.canceled ? null : picked.assets[0];
+      if (!asset) return;
+      const filename = safeModelFilename(asset.name);
+      if (!filename) {
+        set({ importError: `${asset.name} is not a GGUF file. OFFGRID runs models in the GGUF format.` });
+        return;
+      }
+      const size = asset.size ?? -1;
+      set({ importing: { filename, receivedBytes: 0, totalBytes: size } });
+      try {
+        await Native.importModelFromUri(asset.uri, filename, size);
+        success();
+      } catch (error) {
+        if ((error as { code?: string }).code !== 'ERR_CANCELLED') set({ importError: errorText(error) });
+      }
+      set({ importing: null });
+      get().refresh();
     },
 
     async remove(file) {

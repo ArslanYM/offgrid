@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, defaultFile, fitFor, formatBytes, modelForFile } from './index';
+import { catalog, defaultFile, fitFor, formatBytes, modelForFile, safeModelFilename } from './index';
 
 describe('model catalog', () => {
   it('has unique ids', () => {
@@ -47,6 +47,16 @@ describe('helpers', () => {
     const ram = 3562856 * 1024;
     expect(fitFor(modelForFile('Qwen3-1.7B-Q8_0.gguf')!, ram)).toBe('too-large');
     expect(fitFor(modelForFile('Qwen3-1.7B-Q4_K_M.gguf')!, ram)).toBe('tight');
+  });
+
+  it('names imported files safely and refuses files that are not GGUF', () => {
+    expect(safeModelFilename('Qwen3-0.6B-Q8_0.gguf')).toBe('Qwen3-0.6B-Q8_0.gguf');
+    expect(safeModelFilename('my model (1).GGUF')).toBe('my-model-1.gguf');
+    expect(safeModelFilename('/storage/emulated/0/Download/tiny.gguf')).toBe('tiny.gguf');
+    expect(safeModelFilename('..hidden.gguf')).toBe('hidden.gguf');
+    expect(safeModelFilename('notes.pdf')).toBeNull();
+    expect(safeModelFilename('.gguf')).toBeNull();
+    expect(safeModelFilename('model.gguf.zip')).toBeNull();
   });
 
   it('rates fit against device memory', () => {

@@ -22,6 +22,7 @@ export type OffgridInferenceEvents = {
   onToken: (event: { requestId: string; text: string }) => void;
   /** `totalBytes` is -1 when the server does not report a size. */
   onDownloadProgress: (event: { filename: string; receivedBytes: number; totalBytes: number }) => void;
+  onImportProgress: (event: { filename: string; receivedBytes: number; totalBytes: number }) => void;
 };
 
 declare class OffgridInferenceModule extends NativeModule<OffgridInferenceEvents> {
@@ -46,6 +47,11 @@ declare class OffgridInferenceModule extends NativeModule<OffgridInferenceEvents
   downloadModel(options: { url: string; filename: string; sha256?: string }): Promise<ModelFile>;
   cancelDownload(filename: string): void;
   importModel(sourcePath: string, filename: string): Promise<ModelFile>;
+  /**
+   * Copies a file chosen in the system file picker into the models folder.
+   * Refuses files that do not start with the GGUF signature. `sizeBytes` is -1 if unknown.
+   */
+  importModelFromUri(uri: string, filename: string, sizeBytes: number): Promise<ModelFile>;
   deleteModel(path: string): Promise<boolean>;
 }
 

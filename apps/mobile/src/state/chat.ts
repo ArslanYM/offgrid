@@ -1,4 +1,4 @@
-import { ReasoningSplitter, type GenerationStats, type ModelInfo } from '@offgrid/ai-core';
+import { ReasoningSplitter, tokensPerSecond, type GenerationStats, type ModelInfo } from '@offgrid/ai-core';
 import type { ConversationSummary, StoredMessage } from '@offgrid/local-storage';
 import type { ChatMessage } from '@offgrid/shared-types';
 import { create } from 'zustand';
@@ -47,6 +47,11 @@ interface ChatState {
   openConversation(id: string): Promise<void>;
   deleteConversation(id: string): Promise<void>;
   deleteAllConversations(): Promise<void>;
+  /**
+   * Generates a fixed passage with the loaded model and returns its speed in tokens per second,
+   * or null if no model is ready. Nothing is shown or saved, so the figure is the engine alone.
+   */
+  measureSpeed(): Promise<number | null>;
 }
 
 const LAST_MODEL = 'lastModelPath';
@@ -231,6 +236,23 @@ export const useChat = create<ChatState>((set, get) => {
       get().newConversation();
       await (await getStore()).deleteAllConversations();
       await refreshConversations();
+    },
+
+    async measureSpeed() {
+      const { model, generating } = get();
+      if (model.status !== 'ready' || generating) return null;
+      set({ generating: true });
+      try {
+        const messages: ChatMessage[] = [{ role: 'user', content: 'Describe, in detail, how rivers shape the land over time.' }];
+        if (/qwen3/i.test(model.info.description)) messages.unshift({ role: 'system', content: '/no_think' });
+        // A fixed seed and length make runs comparable between devices.
+        const stats = await engine.generate(messages, { maxTokens: 128, seed: 1 }, () => {});
+        return stats.generatedTokens > 0 ? tokensPerSecond(stats) : null;
+      } catch {
+        return null;
+      } finally {
+        set({ generating: false });
+      }
     },
 
     async deleteConversation(id) {
