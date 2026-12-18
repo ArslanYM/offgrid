@@ -1,0 +1,3 @@
+[submodule "native/inference-engine/vendor/llama.cpp"]
+	path = native/inference-engine/vendor/llama.cpp
+	url = https://github.com/ggml-org/llama.cpp

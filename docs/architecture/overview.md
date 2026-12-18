@@ -34,4 +34,4 @@ The app makes network requests only to download a model the user has chosen, fro
 
 ## Status
 
-The TypeScript packages, tokens, catalog and app shells exist. The native engine and bridge are being built first for Android. Storage, retrieval and the agent runtime are planned; they will be added as packages when there is real code for them.
+The engine, the Android bridge and a streaming chat screen exist and run real models. iOS uses the same engine and is planned. Storage, retrieval and the agent runtime are planned; they will be added as packages when there is real code for them.

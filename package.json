@@ -17,7 +17,9 @@
     "web": "pnpm --filter @offgrid/website dev",
     "web:build": "pnpm --filter @offgrid/website build",
     "mobile": "pnpm --filter @offgrid/mobile start",
-    "android": "pnpm --filter @offgrid/mobile android"
+    "android": "pnpm --filter @offgrid/mobile android",
+    "engine:build": "cmake -S native/inference-engine -B native/inference-engine/build -G Ninja && cmake --build native/inference-engine/build",
+    "engine:test": "native/inference-engine/build/utf8_test && native/inference-engine/build/engine_test"
   },
   "devDependencies": {
     "@types/node": "^22",

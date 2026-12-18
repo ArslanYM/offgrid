@@ -6,6 +6,7 @@
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@offgrid/design-tokens": "workspace:*",
+    "@offgrid/model-manager": "workspace:*",
     "@offgrid/shared-types": "workspace:*",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
@@ -21,7 +22,8 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
-    "@offgrid/model-manager": "workspace:*"
+    "zustand": "^5.1.0",
+    "@offgrid/ai-core": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

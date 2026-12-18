@@ -1,0 +1,36 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'ai.offgrid.inference'
+version = '0.1.0'
+
+android {
+  namespace "ai.offgrid.inference"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+
+    // 64-bit ARM only: every phone capable of running these models is arm64,
+    // and Apple Silicon emulators use the same ABI.
+    ndk {
+      abiFilters "arm64-v8a"
+    }
+    externalNativeBuild {
+      cmake {
+        arguments "-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+        targets "offgrid_inference_jni"
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake {
+      path "src/main/cpp/CMakeLists.txt"
+      version "3.22.1"
+    }
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
