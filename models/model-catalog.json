@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-18",
+  "models": [
+    {
+      "id": "qwen3-0.6b",
+      "name": "Qwen3 0.6B",
+      "family": "Qwen3",
+      "developer": "Alibaba Cloud (Qwen team)",
+      "parameters": "0.6B",
+      "contextLength": 40960,
+      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/main/LICENSE" },
+      "source": { "name": "Qwen/Qwen3-0.6B-GGUF", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF" },
+      "files": [
+        {
+          "quantization": "Q8_0",
+          "filename": "Qwen3-0.6B-Q8_0.gguf",
+          "sizeBytes": 639446688,
+          "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+          "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf"
+        }
+      ],
+      "minDeviceRamGb": 4,
+      "status": "experimental",
+      "summary": "Smallest and fastest. Good for quick questions, rewriting and translation on almost any recent phone."
+    },
+    {
+      "id": "qwen3-1.7b",
+      "name": "Qwen3 1.7B",
+      "family": "Qwen3",
+      "developer": "Alibaba Cloud (Qwen team)",
+      "parameters": "1.7B",
+      "contextLength": 40960,
+      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/main/LICENSE" },
+      "source": { "name": "Qwen/Qwen3-1.7B-GGUF", "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF" },
+      "files": [
+        {
+          "quantization": "Q8_0",
+          "filename": "Qwen3-1.7B-Q8_0.gguf",
+          "sizeBytes": 1834426016,
+          "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+          "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf"
+        }
+      ],
+      "minDeviceRamGb": 6,
+      "status": "experimental",
+      "summary": "Balanced. Noticeably better explanations and reasoning than 0.6B at about three times the size."
+    },
+    {
+      "id": "qwen3-4b",
+      "name": "Qwen3 4B",
+      "family": "Qwen3",
+      "developer": "Alibaba Cloud (Qwen team)",
+      "parameters": "4B",
+      "contextLength": 40960,
+      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/LICENSE" },
+      "source": { "name": "Qwen/Qwen3-4B-GGUF", "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF" },
+      "files": [
+        {
+          "quantization": "Q4_K_M",
+          "filename": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+          "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+        }
+      ],
+      "minDeviceRamGb": 8,
+      "status": "experimental",
+      "summary": "Most capable of the three. Needs a high-memory device and generates more slowly."
+    }
+  ]
+}

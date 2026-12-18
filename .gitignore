@@ -1,0 +1,33 @@
+node_modules/
+.DS_Store
+*.tsbuildinfo
+*.log
+.env*
+!.env.example
+
+# build output
+dist/
+out/
+.next/
+.expo/
+.turbo/
+coverage/
+
+# generated native projects (Expo continuous native generation)
+apps/mobile/android/
+apps/mobile/ios/
+
+# native build output
+build/
+.cxx/
+.gradle/
+.kotlin/
+local.properties
+
+# model weights are never committed
+*.gguf
+models/weights/
+
+.idea/
+.vscode/*
+!.vscode/extensions.json

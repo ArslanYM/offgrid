@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "OFFGRID",
+    "slug": "offgrid",
+    "scheme": "offgrid",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080A09",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ai.offgrid.app"
+    },
+    "android": {
+      "package": "ai.offgrid.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#080A09",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#080A09",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

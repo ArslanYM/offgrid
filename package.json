@@ -1,0 +1,29 @@
+{
+  "name": "offgrid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source, offline-first AI assistant that runs language models on your device.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.6.5",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r --parallel lint",
+    "tokens": "pnpm --filter @offgrid/design-tokens build",
+    "brand": "node scripts/build-brand-assets.mjs",
+    "web": "pnpm --filter @offgrid/website dev",
+    "web:build": "pnpm --filter @offgrid/website build",
+    "mobile": "pnpm --filter @offgrid/mobile start",
+    "android": "pnpm --filter @offgrid/mobile android"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "sharp": "^0.34.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

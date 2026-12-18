@@ -1,0 +1,11 @@
+OFFGRID
+Copyright 2026 The OFFGRID Authors
+
+This product is licensed under the Apache License, Version 2.0.
+
+This product includes software developed by third parties. The inventory of
+third-party components and their licenses is maintained in
+docs/development/third-party-licenses.md.
+
+Language model weights are not part of this product and are not distributed
+with it. Each model is governed by its own license; see models/model-catalog.json.

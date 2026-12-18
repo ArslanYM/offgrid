@@ -1,0 +1,64 @@
+<p align="center"><img src="brand/readme-banner.png" alt="OFFGRID — Intelligence without connectivity." width="640"></p>
+
+OFFGRID is an open-source AI assistant that runs language models directly on your phone. Once a model is on the device, it needs no internet connection, no account and no API key. Nothing you type leaves the device.
+
+> **Status: early development.** There is no release to install yet. This README says what is built, what is in progress and what is planned, and is updated as that changes.
+
+## What exists today
+
+| Area | State |
+| --- | --- |
+| Monorepo, design tokens, brand assets | Built |
+| Model catalog with verified sizes, checksums and licences | Built |
+| Mobile app shell (four tabs, themed) | Built |
+| Website shell (static export) | Built |
+| On-device inference on Android (llama.cpp) | In progress |
+| Chat with streaming, persistence | Planned |
+| Model download, import, switching | Planned |
+| iOS inference | Planned |
+| Offline knowledge library, local tools | Planned |
+
+## Repository layout
+
+```
+apps/
+  mobile/     React Native (Expo development builds) — Android and iOS
+  website/    Next.js static site
+packages/
+  design-tokens/   Colours, type, spacing — one source for app and website
+  model-manager/   Model catalog access and device-fit helpers
+  shared-types/    Types shared across the workspace
+models/
+  model-catalog.json   Models OFFGRID is tested with: source, licence, size, SHA-256
+brand/        Logo source and generated artwork
+docs/         Architecture, development and product documentation
+```
+
+## Develop
+
+Requires Node 22.13+ and pnpm 10. Android builds also need a JDK, the Android SDK and NDK, and CMake; see [docs/development/setup.md](docs/development/setup.md).
+
+```sh
+pnpm install
+pnpm typecheck
+pnpm test
+
+pnpm web          # website at http://localhost:3000
+pnpm web:build    # static export to apps/website/out
+pnpm android      # build and run the app on a connected Android device or emulator
+```
+
+## Principles
+
+- **Local by construction.** Inference runs on the device. There is no OFFGRID server to send anything to.
+- **No telemetry.** No analytics, no crash reporting, no accounts.
+- **Nothing fake.** No mock responses or placeholder downloads. Unfinished features are labelled as such.
+- **Your choice of model.** Models are separate downloads under their own licences and are never bundled.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+
+## Licence
+
+Application code is licensed under [Apache 2.0](LICENSE). Third-party components are listed in [docs/development/third-party-licenses.md](docs/development/third-party-licenses.md). Model weights are not part of this repository; each model's licence is recorded in [models/model-catalog.json](models/model-catalog.json).
