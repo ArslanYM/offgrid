@@ -108,7 +108,7 @@ export default function Home() {
             <dl className="reveal grid grid-cols-2 gap-6 border-t border-border pt-5 font-mono text-meta text-text-tertiary">
               <div>
                 <dt>Measured speed</dt>
-                <dd className="mt-2 font-sans text-title2 text-text-primary">13 tokens/s</dd>
+                <dd className="mt-2 font-sans text-title2 text-text-primary">8.6 tokens/s</dd>
               </div>
               <div>
                 <dt>Network requests while answering</dt>
@@ -117,7 +117,7 @@ export default function Home() {
             </dl>
           </div>
           <p className="reveal mt-5 max-w-[40rem] text-text-secondary">
-            Screenshots from the Android build. The speed is Qwen3 0.6B on a Snapdragon 4 Gen 2 phone with 4 GB of
+            Screenshots from the Android build. The speed was read in the app, in airplane mode, with Qwen3 0.6B on a Snapdragon 4 Gen 2 phone with 4 GB of
             memory, a budget device from 2023; larger models are slower and newer phones are faster.
           </p>
           <AppScreens />
