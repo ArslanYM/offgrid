@@ -139,6 +139,10 @@ describe('highlight', () => {
     expect(highlight(code, 'rust').map((t) => t.text).join('')).toBe(code);
   });
 
+  it('leaves digits in shell commands alone', () => {
+    expect(kinds('adb push Qwen3-0.6B-Q8_0.gguf /sdcard # copy', 'sh')).toEqual([['comment', '# copy']]);
+  });
+
   it('returns unknown languages unchanged', () => {
     expect(isHighlightable('brainfuck')).toBe(false);
     expect(highlight('+++', 'brainfuck')).toEqual([{ kind: 'plain', text: '+++' }]);

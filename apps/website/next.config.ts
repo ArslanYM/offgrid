@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  transpilePackages: ["@offgrid/design-tokens", "@offgrid/model-manager", "@offgrid/shared-types"],
+  transpilePackages: ["@offgrid/conversation-engine", "@offgrid/design-tokens", "@offgrid/model-manager", "@offgrid/shared-types"],
   turbopack: {
     rules: {
       "*.css": {

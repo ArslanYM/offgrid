@@ -18,6 +18,8 @@ interface Language {
   strings: string[];
   /** Strings that may span lines, e.g. Python's triple quotes or JS templates. */
   multilineStrings?: string[];
+  /** False where digits are usually part of names and paths, e.g. shell commands. */
+  numbers?: boolean;
 }
 
 const words = (list: string) => new Set(list.split(' '));
@@ -74,6 +76,7 @@ const GO: Language = {
   ),
 };
 const SHELL: Language = {
+  numbers: false,
   lineComment: ['#'],
   strings: ['"', "'"],
   keywords: words('case do done elif else esac export fi for function if in local return then until while'),
@@ -155,7 +158,7 @@ export function highlight(code: string, language: string): Token[] {
     }
 
     const number = /^(0[xX][0-9a-fA-F_]+|\d[\d_]*(\.\d+)?([eE][+-]?\d+)?)\b/.exec(rest);
-    if (number && !/[A-Za-z_$]/.test(code[i - 1] ?? '')) {
+    if (number && lang.numbers !== false && !/[A-Za-z_$]/.test(code[i - 1] ?? '')) {
       push('number', number[0]);
       i += number[0].length;
       continue;

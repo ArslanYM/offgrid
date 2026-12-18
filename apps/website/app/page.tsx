@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PhoneIllustration } from "@/components/phone-illustration";
 import { site } from "@/lib/site";
 
@@ -24,12 +25,48 @@ const steps = [
   },
 ];
 
+const features: Array<{ title: string; body: string; state?: "Planned" }> = [
+  {
+    title: "Works with no connection",
+    body: "On a plane, in a tunnel, during an outage, or anywhere the network never reached. Once a model is on the device, the app needs nothing else.",
+  },
+  {
+    title: "The model runs on your processor",
+    body: "A llama.cpp engine is compiled into the app. Your phone does the computing, and replies stream as they are produced.",
+  },
+  {
+    title: "Your choice of model",
+    body: "Use the models the project tests with, or bring any chat model in GGUF format. Switch when a better one comes along.",
+  },
+  {
+    title: "Private because of how it is built",
+    body: "No accounts, no telemetry, no server. Conversations are stored on your device and can be deleted from it.",
+  },
+  {
+    title: "A library that travels with you",
+    body: "Import documents and reference material, search them on the device, and get answers that cite their source.",
+    state: "Planned",
+  },
+  {
+    title: "Tools that ask first",
+    body: "A calculator, document search and other local tools the model can use, each only with your permission.",
+    state: "Planned",
+  },
+  {
+    title: "One engine, every platform",
+    body: "Android first, then iOS. The same engine already runs on desktop as a command-line tool; desktop apps follow.",
+  },
+];
+
 const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[] }> = [
-  { state: "Built", items: ["Project foundation and design system", "Verified model catalog", "App and website shells"] },
-  { state: "In progress", items: ["On-device inference on Android", "Chat with streaming replies"] },
+  {
+    state: "Built",
+    items: ["Inference engine, tested with real models", "Design system and verified model catalog", "This website and its documentation"],
+  },
+  { state: "In progress", items: ["Android app: streaming chat and saved conversations, being tested on devices"] },
   {
     state: "Planned",
-    items: ["Model downloads and GGUF import", "iOS", "Offline knowledge library", "Local tools with permissions", "macOS and Windows"],
+    items: ["Model downloads inside the app", "iOS", "Offline knowledge library", "Local tools with permissions", "macOS and Windows"],
   },
 ];
 
@@ -46,15 +83,32 @@ export default function Home() {
             <a href={site.github} className="button button-primary">
               Explore on GitHub
             </a>
-            <a href="#status" className="button button-secondary">
-              See what works today
-            </a>
+            <Link href="/docs/getting-started/" className="button button-secondary">
+              Read the docs
+            </Link>
           </div>
           <p className="mt-6 font-mono text-meta text-text-tertiary">
-            No release yet. Downloads will appear here when the first Android build ships.
+            No release yet. <Link href="/download/" className="underline decoration-border-strong underline-offset-4 hover:text-text-secondary">See what is available</Link>.
           </p>
         </div>
         <PhoneIllustration />
+      </section>
+
+      <section id="features" className="scroll-mt-14 border-t border-border">
+        <div className="shell py-24">
+          <h2 className="max-w-[22ch] text-title1 text-balance">An assistant that belongs to the person holding it.</h2>
+          <dl className="mt-14 grid gap-x-16 md:grid-cols-2">
+            {features.map((feature) => (
+              <div key={feature.title} className="border-t border-border py-7">
+                <dt className="flex items-baseline justify-between gap-4 text-title3">
+                  {feature.title}
+                  {feature.state ? <span className="shrink-0 font-mono text-meta text-text-tertiary">{feature.state}</span> : null}
+                </dt>
+                <dd className="mt-2 max-w-[32rem] text-text-secondary">{feature.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       <section id="how-it-works" className="scroll-mt-14 border-t border-border">
@@ -85,7 +139,11 @@ export default function Home() {
             <h2 className="text-title1 text-balance">What works today</h2>
             <p className="mt-4 max-w-[26rem] text-text-secondary">
               OFFGRID is early and built in the open. This list is kept honest: a feature moves up only when it
-              runs on a real device.
+              runs on a real device. The full plan is on the{" "}
+              <Link href="/community/" className="link">
+                community page
+              </Link>
+              .
             </p>
           </div>
           <dl className="divide-y divide-border border-y border-border">

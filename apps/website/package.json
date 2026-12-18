@@ -15,7 +15,8 @@
     "react-dom": "19.3.0",
     "@offgrid/design-tokens": "workspace:*",
     "@offgrid/shared-types": "workspace:*",
-    "@offgrid/model-manager": "workspace:*"
+    "@offgrid/model-manager": "workspace:*",
+    "@offgrid/conversation-engine": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
