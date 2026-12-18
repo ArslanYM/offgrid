@@ -5,6 +5,10 @@ export const catalog = rawCatalog as ModelCatalog;
 
 export const findModel = (id: string): CatalogModel | undefined => catalog.models.find((m) => m.id === id);
 
+/** The catalogue entry a file on the device belongs to, if it came from the catalogue. */
+export const modelForFile = (filename: string): CatalogModel | undefined =>
+  catalog.models.find((m) => m.files.some((f) => f.filename === filename));
+
 /** The file OFFGRID downloads by default for a model: the smallest one listed. */
 export const defaultFile = (model: CatalogModel): ModelFile => {
   const [first, ...rest] = model.files;

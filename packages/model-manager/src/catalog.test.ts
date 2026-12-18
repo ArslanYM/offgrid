@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, defaultFile, fitFor, formatBytes } from './index';
+import { catalog, defaultFile, fitFor, formatBytes, modelForFile } from './index';
 
 describe('model catalog', () => {
   it('has unique ids', () => {
@@ -34,6 +34,19 @@ describe('helpers', () => {
       const min = Math.min(...model.files.map((f) => f.sizeBytes));
       expect(defaultFile(model).sizeBytes).toBe(min);
     }
+  });
+
+  it('finds the catalogue entry for a file on the device', () => {
+    expect(modelForFile('Qwen3-1.7B-Q8_0.gguf')?.id).toBe('qwen3-1.7b');
+    expect(modelForFile('Qwen3-1.7B-Q4_K_M.gguf')?.id).toBe('qwen3-1.7b-q4');
+    expect(modelForFile('something-else.gguf')).toBeUndefined();
+  });
+
+  it('warns that the full 1.7B file is too large for a 4 GB phone but offers the compact one', () => {
+    // A phone sold as 4 GB reports about 3.4 GiB.
+    const ram = 3562856 * 1024;
+    expect(fitFor(modelForFile('Qwen3-1.7B-Q8_0.gguf')!, ram)).toBe('too-large');
+    expect(fitFor(modelForFile('Qwen3-1.7B-Q4_K_M.gguf')!, ram)).toBe('tight');
   });
 
   it('rates fit against device memory', () => {

@@ -4,7 +4,8 @@ import type { ChatMessage } from '@offgrid/shared-types';
 import { create } from 'zustand';
 import { success } from '@/lib/haptics';
 import { usePrefs } from './prefs';
-import { engine, listModelFiles, type ModelFile } from '@/inference/engine';
+import { engine, getDeviceInfo, listModelFiles, type ModelFile } from '@/inference/engine';
+import { isTooLarge } from '@/lib/fit';
 import { getStore } from '@/storage/db';
 
 export interface Turn {
@@ -158,7 +159,10 @@ export const useChat = create<ChatState>((set, get) => {
       // Reload the model used last time, if its file is still on the device.
       const lastPath = await store.getSetting<string>(LAST_MODEL);
       const file = lastPath ? listModelFiles().find((f) => f.path === lastPath) : undefined;
-      if (file && get().model.status === 'none') get().loadModel(file);
+      // Do not reload a model that is too large for the device on its own: it would stall the phone at launch.
+      const device = getDeviceInfo();
+      const oversized = file && device ? isTooLarge(file, device.totalRamBytes) : false;
+      if (file && !oversized && get().model.status === 'none') get().loadModel(file);
     },
 
     async loadModel(file) {

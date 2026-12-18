@@ -15,7 +15,7 @@ import { color, hairline, space } from '@/theme';
 const FIT_NOTE: Record<Fit, string> = {
   comfortable: 'Should run well on this device.',
   tight: 'May run on this device, but memory will be tight.',
-  'too-large': 'Probably too large for this device’s memory.',
+  'too-large': 'Too large for this device’s memory. It would run extremely slowly.',
 };
 
 function Progress({ download }: { download: Download }) {
@@ -124,7 +124,7 @@ export default function ModelsScreen() {
             <Text variant="meta" tone="tertiary" style={styles.meta}>
               {[file.quantization, model.license.spdx, model.developer].join('    ')}
             </Text>
-            {fit && !installed ? (
+            {fit && (!installed || fit === 'too-large') ? (
               <Text variant="callout" tone={fit === 'too-large' ? 'danger' : 'secondary'}>
                 {FIT_NOTE[fit]}
               </Text>

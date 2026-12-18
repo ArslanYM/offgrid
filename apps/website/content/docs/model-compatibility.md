@@ -14,10 +14,11 @@ The whole model file is held in memory while in use, plus working memory that gr
 | Model | File size | Suggested device RAM |
 | --- | --- | --- |
 | Qwen3 0.6B (Q8_0) | 639 MB | 4 GB or more |
+| Qwen3 1.7B compact (Q4_K_M) | 1.11 GB | 4 GB or more |
 | Qwen3 1.7B (Q8_0) | 1.83 GB | 6 GB or more |
 | Qwen3 4B (Q4_K_M) | 2.50 GB | 8 GB or more |
 
-If a model is too large, Android will close OFFGRID while the model is loading or partway through a reply. That is the system protecting itself, not a crash in the model. Choose a smaller model.
+If a model is too large, one of two things happens. Android may close OFFGRID while the model is loading or partway through a reply. Or the model loads and then answers extremely slowly, because the system keeps moving parts of it between memory and storage. On a phone with 4 GB of memory, the 1.83 GB Qwen3 1.7B file loaded and then did not finish one answer in five minutes. Neither is a crash in the model. Choose a smaller one; the app warns before loading a model that is too large for the device.
 
 ## Speed
 

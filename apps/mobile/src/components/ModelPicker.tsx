@@ -1,12 +1,14 @@
 import { formatBytes } from '@offgrid/model-manager';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { getModelDirectories, isInferenceAvailable } from '@/inference/engine';
+import { getModelDirectories, isInferenceAvailable, type ModelFile } from '@/inference/engine';
+import { isTooLarge } from '@/lib/fit';
 import { useChat } from '@/state/chat';
 import { useModels } from '@/state/models';
 import { color, hairline, radius, space } from '@/theme';
 import { Button } from './Button';
+import { Sheet } from './Sheet';
 import { Text } from './Text';
 
 /** Shown in place of the conversation until a model is loaded. */
@@ -16,6 +18,13 @@ export function ModelPicker() {
   // One list of files for the whole app, so a download or delete in the Models tab shows up here at once.
   const files = useModels((s) => s.files);
   const refresh = useModels((s) => s.refresh);
+  const device = useModels((s) => s.device);
+  // A model larger than the device's memory still loads, then spends its time swapping. Ask first.
+  const [oversized, setOversized] = useState<ModelFile | null>(null);
+  const choose = (file: ModelFile) => {
+    if (device && isTooLarge(file, device.totalRamBytes)) setOversized(file);
+    else loadModel(file);
+  };
   useEffect(() => {
     refresh();
     // Files copied over USB arrive while the app is in the background; look again when it comes back.
@@ -70,7 +79,7 @@ export function ModelPicker() {
               <Pressable
                 key={file.path}
                 accessibilityRole="button"
-                onPress={() => loadModel(file)}
+                onPress={() => choose(file)}
                 style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && styles.pressed]}
               >
                 <Text style={styles.name} numberOfLines={1}>
@@ -103,6 +112,16 @@ export function ModelPicker() {
       <View style={styles.actions}>
         <Button label="Check again" onPress={refresh} />
       </View>
+      <Sheet
+        visible={oversized !== null}
+        title="This model is too large for this device"
+        message={`${oversized?.name.replace(/\.gguf$/i, '') ?? 'It'} needs more memory than this device has. It will load, but answers can take many minutes. A smaller model will be much faster.`}
+        actions={[
+          { label: 'See smaller models', kind: 'primary', onPress: () => router.push('/models') },
+          { label: 'Load anyway', onPress: () => oversized && loadModel(oversized) },
+        ]}
+        onClose={() => setOversized(null)}
+      />
     </ScrollView>
   );
 }

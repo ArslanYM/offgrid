@@ -9,8 +9,14 @@
       "developer": "Alibaba Cloud (Qwen team)",
       "parameters": "0.6B",
       "contextLength": 40960,
-      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/main/LICENSE" },
-      "source": { "name": "Qwen/Qwen3-0.6B-GGUF", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF" },
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/main/LICENSE"
+      },
+      "source": {
+        "name": "Qwen/Qwen3-0.6B-GGUF",
+        "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF"
+      },
       "files": [
         {
           "quantization": "Q8_0",
@@ -25,14 +31,48 @@
       "summary": "Smallest and fastest. Good for quick questions, rewriting and translation on almost any recent phone."
     },
     {
+      "id": "qwen3-1.7b-q4",
+      "name": "Qwen3 1.7B compact",
+      "family": "Qwen3",
+      "developer": "Alibaba Cloud (Qwen team)",
+      "parameters": "1.7B",
+      "contextLength": 40960,
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/LICENSE"
+      },
+      "source": {
+        "name": "unsloth/Qwen3-1.7B-GGUF",
+        "url": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF"
+      },
+      "files": [
+        {
+          "quantization": "Q4_K_M",
+          "filename": "Qwen3-1.7B-Q4_K_M.gguf",
+          "sizeBytes": 1107409472,
+          "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+          "url": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/d7f544eead698dbd1f15126ef60b45a1e1933222/Qwen3-1.7B-Q4_K_M.gguf"
+        }
+      ],
+      "minDeviceRamGb": 4,
+      "status": "experimental",
+      "summary": "The 1.7B model compressed further so it fits phones with 4 GB of memory. Better answers than 0.6B, slightly less exact than the full 1.7B file."
+    },
+    {
       "id": "qwen3-1.7b",
       "name": "Qwen3 1.7B",
       "family": "Qwen3",
       "developer": "Alibaba Cloud (Qwen team)",
       "parameters": "1.7B",
       "contextLength": 40960,
-      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/main/LICENSE" },
-      "source": { "name": "Qwen/Qwen3-1.7B-GGUF", "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF" },
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/main/LICENSE"
+      },
+      "source": {
+        "name": "Qwen/Qwen3-1.7B-GGUF",
+        "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF"
+      },
       "files": [
         {
           "quantization": "Q8_0",
@@ -44,7 +84,7 @@
       ],
       "minDeviceRamGb": 6,
       "status": "experimental",
-      "summary": "Balanced. Noticeably better explanations and reasoning than 0.6B at about three times the size."
+      "summary": "The 1.7B model at higher precision. Needs a phone with 6 GB of memory or more; on smaller phones it runs extremely slowly."
     },
     {
       "id": "qwen3-4b",
@@ -53,8 +93,14 @@
       "developer": "Alibaba Cloud (Qwen team)",
       "parameters": "4B",
       "contextLength": 40960,
-      "license": { "spdx": "Apache-2.0", "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/LICENSE" },
-      "source": { "name": "Qwen/Qwen3-4B-GGUF", "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF" },
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/LICENSE"
+      },
+      "source": {
+        "name": "Qwen/Qwen3-4B-GGUF",
+        "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF"
+      },
       "files": [
         {
           "quantization": "Q4_K_M",
