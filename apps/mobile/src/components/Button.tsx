@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { PressableScale } from './PressableScale';
 import { color, hairline, radius, space } from '@/theme';
 import { Text } from './Text';
 
@@ -11,22 +12,17 @@ interface ButtonProps {
 
 export function Button({ label, onPress, kind = 'secondary', disabled }: ButtonProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        kind === 'primary' ? styles.primary : styles.secondary,
-        pressed && (kind === 'primary' ? styles.primaryPressed : styles.secondaryPressed),
-        disabled && styles.disabled,
-      ]}
+      style={[styles.base, kind === 'primary' ? styles.primary : styles.secondary, disabled && styles.disabled]}
     >
       <Text variant="callout" style={[styles.label, kind === 'primary' && { color: color.onAccent }]}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -39,9 +35,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primary: { backgroundColor: color.accent },
-  primaryPressed: { backgroundColor: color.accentBright },
   secondary: { borderWidth: hairline, borderColor: color.borderStrong },
-  secondaryPressed: { backgroundColor: color.surfaceElevated },
   disabled: { opacity: 0.4 },
   label: { fontFamily: 'Inter_500Medium' },
 });

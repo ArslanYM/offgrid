@@ -2,6 +2,8 @@ import { ReasoningSplitter, type GenerationStats, type ModelInfo } from '@offgri
 import type { ConversationSummary, StoredMessage } from '@offgrid/local-storage';
 import type { ChatMessage } from '@offgrid/shared-types';
 import { create } from 'zustand';
+import { success } from '@/lib/haptics';
+import { usePrefs } from './prefs';
 import { engine, listModelFiles, type ModelFile } from '@/inference/engine';
 import { getStore } from '@/storage/db';
 
@@ -43,6 +45,7 @@ interface ChatState {
   newConversation(): void;
   openConversation(id: string): Promise<void>;
   deleteConversation(id: string): Promise<void>;
+  deleteAllConversations(): Promise<void>;
 }
 
 const LAST_MODEL = 'lastModelPath';
@@ -80,6 +83,11 @@ export const useChat = create<ChatState>((set, get) => {
     const messages: ChatMessage[] = get()
       .turns.filter((t) => t.content)
       .map((t) => ({ role: t.role, content: t.content }));
+    // Qwen3 reasons at length before every answer unless told not to, which is slow on a phone.
+    // "/no_think" is the switch its chat template documents; other models are left alone.
+    if (!usePrefs.getState().thinking && /qwen3/i.test(model.info.description)) {
+      messages.unshift({ role: 'system', content: '/no_think' });
+    }
 
     const turn: Turn = {
       id: newId(),
@@ -129,6 +137,7 @@ export const useChat = create<ChatState>((set, get) => {
     patch(final);
     await store.updateMessage(turn.id, final);
     set({ generating: false });
+    if (stats?.stopReason === 'end') success();
     refreshConversations();
   };
 
@@ -143,6 +152,7 @@ export const useChat = create<ChatState>((set, get) => {
     async init() {
       if (get().hydrated) return;
       const store = await getStore();
+      await usePrefs.getState().load();
       await refreshConversations();
       set({ hydrated: true });
       // Reload the model used last time, if its file is still on the device.
@@ -211,6 +221,12 @@ export const useChat = create<ChatState>((set, get) => {
       if (get().generating) engine.cancel();
       const messages = await (await getStore()).getMessages<GenerationStats>(id);
       set({ conversationId: id, turns: messages.map(toTurn) });
+    },
+
+    async deleteAllConversations() {
+      get().newConversation();
+      await (await getStore()).deleteAllConversations();
+      await refreshConversations();
     },
 
     async deleteConversation(id) {

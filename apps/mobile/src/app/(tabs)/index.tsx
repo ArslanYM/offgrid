@@ -5,12 +5,27 @@ import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityDot } from '@/components/ActivityDot';
+import { Appear } from '@/components/Appear';
+import { ArrowUpIcon } from '@/components/icons';
+import { Logo } from '@/components/Logo';
 import { Markdown } from '@/components/Markdown';
 import { ModelPicker } from '@/components/ModelPicker';
+import { PressableScale } from '@/components/PressableScale';
 import { Text } from '@/components/Text';
+import { tap } from '@/lib/haptics';
 import { clockTime } from '@/lib/time';
 import { useChat, type Turn } from '@/state/chat';
 import { color, hairline, radius, space, text as textStyles } from '@/theme';
+
+/** Starting points offered in an empty conversation. Tapping one sends it. */
+const SUGGESTIONS = [
+  'How do I purify water without electricity?',
+  'Explain how a transistor works, simply.',
+  'Write a Python function that removes duplicates from a list.',
+];
+
+/** Messages newer than this animate in; history that is being reopened does not. */
+const isFresh = (turn: Turn) => Date.now() - turn.createdAt < 1500;
 
 const STOP_NOTES: Record<string, string> = {
   max_tokens: 'Stopped at the length limit.',
@@ -42,7 +57,7 @@ function AssistantMessage({ turn, streaming, isLast }: { turn: Turn; streaming: 
   };
 
   return (
-    <View style={styles.assistant}>
+    <Appear animate={isFresh(turn)} style={styles.assistant}>
       {turn.reasoning ? (
         <Pressable onPress={() => setShowReasoning((v) => !v)} accessibilityRole="button" style={styles.reasoning}>
           <Text variant="meta" tone="tertiary">
@@ -78,20 +93,20 @@ function AssistantMessage({ turn, streaming, isLast }: { turn: Turn; streaming: 
           {isLast ? <TextAction label="regenerate" onPress={regenerate} /> : null}
         </View>
       ) : null}
-    </View>
+    </Appear>
   );
 }
 
 function UserMessage({ turn }: { turn: Turn }) {
   return (
-    <View style={styles.user}>
+    <Appear animate={isFresh(turn)} style={styles.user}>
       <View style={styles.userBubble}>
         <Text selectable>{turn.content}</Text>
       </View>
       <Text variant="meta" tone="tertiary">
         {clockTime(turn.createdAt)}
       </Text>
-    </View>
+    </Appear>
   );
 }
 
@@ -112,6 +127,7 @@ export default function ChatScreen() {
   const canSend = ready && !generating && draft.trim().length > 0;
   const submit = () => {
     if (!canSend) return;
+    tap();
     send(draft);
     setDraft('');
   };
@@ -179,9 +195,36 @@ export default function ChatScreen() {
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
-              <Text tone="secondary" style={styles.hint}>
-                Ask a question. The answer is computed on this device and works with no connection.
-              </Text>
+              <View style={styles.empty}>
+                <Logo size={44} />
+                <Text variant="title2" style={styles.emptyTitle}>
+                  Ask anything
+                </Text>
+                <Text tone="secondary" style={styles.hint}>
+                  The answer is computed on this device and works with no connection.
+                </Text>
+                {ready ? (
+                  <View style={styles.suggestions}>
+                    {SUGGESTIONS.map((suggestion) => (
+                      <PressableScale
+                        key={suggestion}
+                        accessibilityRole="button"
+                        disabled={generating}
+                        onPress={() => {
+                          tap();
+                          send(suggestion);
+                        }}
+                        style={styles.suggestion}
+                        pressedScale={0.98}
+                      >
+                        <Text variant="callout" tone="secondary">
+                          {suggestion}
+                        </Text>
+                      </PressableScale>
+                    ))}
+                  </View>
+                ) : null}
+              </View>
             }
           />
           {ready ? (
@@ -190,26 +233,27 @@ export default function ChatScreen() {
                 style={styles.input}
                 value={draft}
                 onChangeText={setDraft}
-                placeholder="Ask anything"
+                placeholder="Message"
                 placeholderTextColor={color.textTertiary}
                 selectionColor={color.accent}
                 multiline
                 accessibilityLabel="Message"
               />
               {generating ? (
-                <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop generating" style={[styles.action, styles.stop]}>
+                <PressableScale onPress={() => { tap(); stop(); }} accessibilityRole="button" accessibilityLabel="Stop generating" style={[styles.action, styles.stop]} pressedScale={0.9}>
                   <View style={styles.stopIcon} />
-                </Pressable>
+                </PressableScale>
               ) : (
-                <Pressable
+                <PressableScale
                   onPress={submit}
                   disabled={!canSend}
                   accessibilityRole="button"
                   accessibilityLabel="Send"
                   style={[styles.action, styles.send, !canSend && styles.sendDisabled]}
+                  pressedScale={0.9}
                 >
-                  <Text style={[styles.sendArrow, !canSend && { color: color.textTertiary }]}>↑</Text>
-                </Pressable>
+                  <ArrowUpIcon color={canSend ? color.onAccent : color.textTertiary} />
+                </PressableScale>
               )}
             </View>
           ) : (
@@ -242,7 +286,18 @@ const styles = StyleSheet.create({
   needsModel: { maxHeight: 280, paddingVertical: space[4], borderTopWidth: hairline, borderTopColor: color.border },
   list: { flex: 1 },
   listContent: { paddingHorizontal: space[5], paddingVertical: space[5], gap: space[6] },
-  hint: { maxWidth: 320 },
+  empty: { alignItems: 'center', paddingTop: space[12], gap: space[2] },
+  emptyTitle: { marginTop: space[4] },
+  hint: { maxWidth: 300, textAlign: 'center' },
+  suggestions: { alignSelf: 'stretch', marginTop: space[8], gap: space[2] },
+  suggestion: {
+    backgroundColor: color.surface,
+    borderRadius: radius.lg,
+    borderWidth: hairline,
+    borderColor: color.border,
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
+  },
   user: { alignItems: 'flex-end', gap: space[1] },
   userBubble: {
     maxWidth: '86%',
@@ -280,7 +335,6 @@ const styles = StyleSheet.create({
   action: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   send: { backgroundColor: color.accent },
   sendDisabled: { backgroundColor: color.surfaceElevated },
-  sendArrow: { color: color.onAccent, fontSize: 20, lineHeight: 24, fontFamily: 'Inter_600SemiBold' },
   stop: { borderWidth: hairline, borderColor: color.borderStrong },
   stopIcon: { width: 12, height: 12, borderRadius: 2, backgroundColor: color.textPrimary },
 });

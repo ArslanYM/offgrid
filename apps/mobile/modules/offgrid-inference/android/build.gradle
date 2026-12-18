@@ -11,6 +11,8 @@ android {
   defaultConfig {
     versionCode 1
     versionName "0.1.0"
+    // Applied to any app that includes this module, so release builds keep the JNI callbacks.
+    consumerProguardFiles "consumer-rules.pro"
 
     // 64-bit ARM only: every phone capable of running these models is arm64,
     // and Apple Silicon emulators use the same ABI.

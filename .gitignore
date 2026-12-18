@@ -31,3 +31,6 @@ models/weights/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# cross-compiled engine builds
+native/inference-engine/build-*/

@@ -1,10 +1,12 @@
 import { Tabs } from 'expo-router';
 import { ChatIcon, LibraryIcon, ModelsIcon, SettingsIcon } from '@/components/icons';
+import { select } from '@/lib/haptics';
 import { color, fontFamily, hairline } from '@/theme';
 
 export default function TabsLayout() {
   return (
     <Tabs
+      screenListeners={{ tabPress: select }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: color.accent,

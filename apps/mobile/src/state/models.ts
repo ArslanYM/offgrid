@@ -2,6 +2,7 @@ import { defaultFile } from '@offgrid/model-manager';
 import type { CatalogModel } from '@offgrid/shared-types';
 import { create } from 'zustand';
 import Native, { type DeviceInfo, type ModelFile } from '../../modules/offgrid-inference';
+import { success } from '@/lib/haptics';
 import { useChat } from './chat';
 
 export interface Download {
@@ -69,6 +70,7 @@ export const useModels = create<ModelsState>((set, get) => {
       try {
         await Native.downloadModel({ url: file.url, filename: file.filename, sha256: file.sha256 });
         setDownload(file.filename, null);
+        success();
       } catch (error) {
         const code = (error as { code?: string }).code;
         const partial = Native.getPartialDownloads()[file.filename] ?? 0;

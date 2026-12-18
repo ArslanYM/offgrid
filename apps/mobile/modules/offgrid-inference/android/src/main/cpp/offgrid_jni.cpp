@@ -80,7 +80,13 @@ JNIEXPORT jint JNICALL Java_ai_offgrid_inference_NativeEngine_nativeLoad(JNIEnv 
     params.use_mmap = use_mmap == JNI_TRUE;
 
     if (!listener) return og_engine_load(engine_of(handle), &params, nullptr, nullptr);
-    Listener l{env, listener, env->GetMethodID(env->GetObjectClass(listener), "onProgress", "(F)Z")};
+    const jmethodID method = env->GetMethodID(env->GetObjectClass(listener), "onProgress", "(F)Z");
+    if (!method) {
+        // The callback could not be found (for example, renamed by a code shrinker). Load without progress.
+        env->ExceptionClear();
+        return og_engine_load(engine_of(handle), &params, nullptr, nullptr);
+    }
+    Listener l{env, listener, method};
     return og_engine_load(engine_of(handle), &params, on_progress, &l);
 }
 

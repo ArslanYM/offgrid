@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppScreens } from "@/components/app-screens";
 import { PhoneIllustration } from "@/components/phone-illustration";
 import { site } from "@/lib/site";
 
@@ -65,7 +66,7 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
   },
   {
     state: "In progress",
-    items: ["Android app: streaming chat, saved conversations and model downloads work; testing on real phones before a first release"],
+    items: ["Android app: streaming chat, saved conversations and model downloads work; running on one real phone so far, more devices to test before a first release"],
   },
   {
     state: "Planned",
@@ -97,6 +98,29 @@ export default function Home() {
           </p>
         </div>
         <PhoneIllustration />
+        </div>
+      </section>
+
+      <section id="app" className="scroll-mt-14 overflow-x-clip border-t border-border">
+        <div className="shell py-24">
+          <div className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
+            <h2 className="reveal max-w-[18ch] text-title1 text-balance">It already runs on a phone, with the radios off.</h2>
+            <dl className="reveal grid grid-cols-2 gap-6 border-t border-border pt-5 font-mono text-meta text-text-tertiary">
+              <div>
+                <dt>Measured speed</dt>
+                <dd className="mt-2 font-sans text-title2 text-text-primary">13 tokens/s</dd>
+              </div>
+              <div>
+                <dt>Network requests while answering</dt>
+                <dd className="mt-2 font-sans text-title2 text-accent">0</dd>
+              </div>
+            </dl>
+          </div>
+          <p className="reveal mt-5 max-w-[40rem] text-text-secondary">
+            Screenshots from the Android build. The speed is Qwen3 0.6B on a Snapdragon 4 Gen 2 phone with 4 GB of
+            memory, a budget device from 2023; larger models are slower and newer phones are faster.
+          </p>
+          <AppScreens />
         </div>
       </section>
 

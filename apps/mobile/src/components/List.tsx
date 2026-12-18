@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { color, hairline, radius, space } from '@/theme';
 import { Text } from './Text';
 
@@ -39,6 +39,42 @@ export function Row({ label, value, detail, last }: { label: string; value?: str
         </Text>
       ) : null}
     </View>
+  );
+}
+
+/** A row with a switch on the right. */
+export function SwitchRow({ label, detail, value, onChange, last }: { label: string; detail?: string; value: boolean; onChange: (value: boolean) => void; last?: boolean }) {
+  return (
+    <View style={[styles.row, !last && styles.rowDivider]}>
+      <View style={styles.rowText}>
+        <Text>{label}</Text>
+        {detail ? (
+          <Text variant="callout" tone="secondary">
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ false: color.borderStrong, true: color.accentMuted }}
+        thumbColor={value ? color.accent : color.textSecondary}
+        accessibilityLabel={label}
+      />
+    </View>
+  );
+}
+
+/** A row that does something when tapped. */
+export function ActionRow({ label, onPress, destructive, last }: { label: string; onPress: () => void; destructive?: boolean; last?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { backgroundColor: color.surfaceElevated }]}
+    >
+      <Text tone={destructive ? 'danger' : undefined}>{label}</Text>
+    </Pressable>
   );
 }
 

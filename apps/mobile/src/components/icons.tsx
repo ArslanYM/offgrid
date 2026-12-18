@@ -46,3 +46,11 @@ export function SettingsIcon({ color, size = 24 }: IconProps) {
     </Svg>
   );
 }
+
+export function ArrowUpIcon({ color, size = 20 }: IconProps) {
+  return (
+    <Svg {...base(size)}>
+      <Path d="M12 19V5.5M5.5 11.5 12 5l6.5 6.5" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

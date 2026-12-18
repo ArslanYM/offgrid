@@ -1,10 +1,11 @@
 import { catalog, defaultFile, fitFor, formatBytes, type Fit } from '@offgrid/model-manager';
 import type { CatalogModel } from '@offgrid/shared-types';
 import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
+import { Sheet, type SheetAction } from '@/components/Sheet';
 import { Text } from '@/components/Text';
 import { isInferenceAvailable, type ModelFile } from '@/inference/engine';
 import { useChat } from '@/state/chat';
@@ -56,22 +57,27 @@ export default function ModelsScreen() {
   const { device, freeStorageBytes, files, downloads, refresh, download, cancelDownload, remove } = useModels();
   useFocusEffect(useCallback(refresh, [refresh]));
 
+  const [sheet, setSheet] = useState<{ title: string; message: string; actions: SheetAction[] } | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const ask = (next: { title: string; message: string; actions: SheetAction[] }) => {
+    setSheet(next);
+    setSheetOpen(true);
+  };
+
   const confirmRemove = (file: ModelFile) =>
-    Alert.alert('Delete this model?', `${file.name} (${formatBytes(file.sizeBytes)}) will be removed from this device.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => remove(file) },
-    ]);
+    ask({
+      title: 'Delete this model?',
+      message: `${file.name} (${formatBytes(file.sizeBytes)}) will be removed from this device.`,
+      actions: [{ label: 'Delete', kind: 'destructive', onPress: () => remove(file) }],
+    });
 
   const confirmDownload = (model: CatalogModel) => {
     const file = defaultFile(model);
-    Alert.alert(
-      `Download ${model.name}?`,
-      `${formatBytes(file.sizeBytes)} from ${model.source.name}. This is the only time OFFGRID uses the network. The file is checked against its published checksum before use.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Download', onPress: () => download(model) },
-      ],
-    );
+    ask({
+      title: `Download ${model.name}?`,
+      message: `${formatBytes(file.sizeBytes)} from ${model.source.name}. This is the only time OFFGRID uses the network. The file is checked against its published checksum before use.`,
+      actions: [{ label: 'Download', kind: 'primary', onPress: () => download(model) }],
+    });
   };
 
   const catalogNames = new Set(catalog.models.map((m) => defaultFile(m).filename));
@@ -183,6 +189,13 @@ export default function ModelsScreen() {
           memory; other apps share it.
         </Text>
       ) : null}
+      <Sheet
+        visible={sheetOpen}
+        title={sheet?.title ?? ''}
+        message={sheet?.message}
+        actions={sheet?.actions ?? []}
+        onClose={() => setSheetOpen(false)}
+      />
     </Screen>
   );
 }
