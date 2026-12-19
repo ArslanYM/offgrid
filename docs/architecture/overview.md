@@ -11,7 +11,7 @@ packages/ai-core            InferenceEngine interface, streaming types (TypeScri
         ▼
 apps/mobile/modules/offgrid-inference    Expo native module
         ├── android: Kotlin + JNI
-        └── ios: Swift + Objective-C++           (planned)
+        └── ios: Swift + Objective-C++           (experimental; simulator only so far)
         │  calls
         ▼
 native/inference-engine     C++ wrapper with a small C API: load, generate, cancel, unload
@@ -34,4 +34,4 @@ The app makes network requests only to download a model the user has chosen, fro
 
 ## Status
 
-The engine, the Android bridge, streaming chat, SQLite storage and model downloads exist and run real models. iOS uses the same engine and is planned. Retrieval and the agent runtime are planned; they will be added as packages when there is real code for them.
+The engine, the Android bridge, streaming chat, SQLite storage and model downloads exist and run real models. The iOS bridge uses the same engine and runs in the iOS Simulator; it has not been run on a real iPhone yet. Retrieval and the agent runtime are planned; they will be added as packages when there is real code for them.

@@ -10,7 +10,13 @@
     "backgroundColor": "#080A09",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ai.offgrid.app"
+      "bundleIdentifier": "ai.offgrid.app",
+      "infoPlist": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "2"
     },
     "android": {
       "package": "ai.offgrid.app",

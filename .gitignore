@@ -34,3 +34,6 @@ models/weights/
 
 # cross-compiled engine builds
 native/inference-engine/build-*/
+
+# engine built for iOS by native/inference-engine/scripts/build-ios.sh
+apps/mobile/modules/offgrid-inference/ios/Frameworks/

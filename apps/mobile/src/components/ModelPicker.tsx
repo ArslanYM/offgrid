@@ -1,7 +1,7 @@
 import { formatBytes } from '@offgrid/model-manager';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { getModelDirectories, isInferenceAvailable, type ModelFile } from '@/inference/engine';
 import { isTooLarge } from '@/lib/fit';
 import { useChat } from '@/state/chat';
@@ -38,7 +38,7 @@ export function ModelPicker() {
     return (
       <View style={styles.block}>
         <Text variant="title3">Not available on this platform yet</Text>
-        <Text tone="secondary">On-device inference currently runs on Android. iOS is planned.</Text>
+        <Text tone="secondary">The inference engine is not part of this build, so models cannot run here.</Text>
       </View>
     );
   }
@@ -102,10 +102,12 @@ export function ModelPicker() {
             <Button label="Choose a model" kind="primary" onPress={() => router.push('/models')} />
           </View>
           <Text variant="callout" tone="tertiary">
-            You can also copy a GGUF file into this folder from a computer:
+            {Platform.OS === 'ios'
+              ? 'You can also put a GGUF file in this folder with the Files app:'
+              : 'You can also copy a GGUF file into this folder from a computer:'}
           </Text>
           <Text variant="meta" tone="secondary" selectable style={styles.path}>
-            {folder}
+            {Platform.OS === 'ios' ? 'On My iPhone / OFFGRID / models' : folder}
           </Text>
         </>
       )}

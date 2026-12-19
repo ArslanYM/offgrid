@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { modalTopInset } from '@/lib/modal';
 import { Sheet } from '@/components/Sheet';
 import { Text } from '@/components/Text';
 import { useLibrary } from '@/state/library';
@@ -32,7 +33,7 @@ export default function DocumentScreen() {
   }, [id]);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space[3] }]}>
+    <View style={[styles.root, { paddingTop: modalTopInset(insets.top) + space[3] }]}>
       <View style={styles.header}>
         <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" hitSlop={8} disabled={!document}>
           <Text variant="callout" tone="danger">

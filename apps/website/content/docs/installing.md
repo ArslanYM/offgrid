@@ -20,7 +20,7 @@ Requirements:
 
 ## iOS
 
-Not available yet. The inference engine is shared C++ and already runs on Apple hardware; the iOS app bridge is the next platform after Android.
+There is no build to download yet. The iOS app exists in the source code and runs in the iOS Simulator on a Mac, using the same engine as Android, but it has not been tested on a real iPhone. If you have a Mac with Xcode, see [building from source](/docs/building-from-source/).
 
 ## macOS and Windows
 

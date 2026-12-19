@@ -13,7 +13,7 @@ OFFGRID is in early development. An alpha APK for Android is on the [download pa
 
 | Works today | Not yet |
 | --- | --- |
-| Chatting with a local model on Android | iOS |
+| Chatting with a local model on Android | An iOS build to download (the app runs in the simulator from source) |
 | Streaming replies, stop, regenerate, copy | PDF and search by meaning in the library |
 | Conversations saved on the device | GPU acceleration |
 | Markdown and code in replies | Automatic updates |

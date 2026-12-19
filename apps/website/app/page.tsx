@@ -54,7 +54,7 @@ const features: Array<{ title: string; body: string; state?: "Planned" }> = [
   },
   {
     title: "One engine, every platform",
-    body: "Android first, then iOS. The same engine already runs on desktop as a command-line tool; desktop apps follow.",
+    body: "Android first. The same engine now runs the iOS app in the simulator and a command-line tool on desktop; desktop apps follow.",
   },
 ];
 
@@ -65,11 +65,14 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
   },
   {
     state: "In progress",
-    items: ["Android app: chat, model downloads and the document library work; running on one real phone so far, more devices to test"],
+    items: [
+      "Android app: chat, model downloads and the document library work; running on one real phone so far, more devices to test",
+      "iOS app: builds from source and runs in the simulator; not yet run on a real iPhone",
+    ],
   },
   {
     state: "Planned",
-    items: ["iOS", "PDF and search by meaning in the library", "Local tools with permissions", "macOS and Windows"],
+    items: ["PDF and search by meaning in the library", "Local tools with permissions", "macOS and Windows"],
   },
 ];
 

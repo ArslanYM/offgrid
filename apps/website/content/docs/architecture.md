@@ -12,7 +12,7 @@ React Native interface  (screens, state)
         |
 packages/ai-core        InferenceEngine interface  (TypeScript)
         |
-Expo native module      Kotlin + JNI on Android; Swift planned for iOS
+Expo native module      Kotlin + JNI on Android; Swift + Objective-C++ on iOS
         |
 native/inference-engine C++ library with a small C API
         |

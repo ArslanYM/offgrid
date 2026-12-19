@@ -79,4 +79,14 @@ The output is plain static files with no server component. Fonts are downloaded 
 
 ## iOS
 
-Not buildable yet. It will require macOS with Xcode.
+Experimental. Needs an Apple-silicon Mac with Xcode, CocoaPods and CMake.
+
+```sh
+native/inference-engine/scripts/build-ios.sh   # engine and llama.cpp for iOS, a few minutes
+cd apps/mobile
+npx expo prebuild --platform ios
+cd ios && pod install && cd ..
+npx expo run:ios                               # builds and opens the simulator
+```
+
+The app runs in the iOS Simulator: loading a model, chat, downloads and the library were tested there. It has not been run on a real iPhone yet, inference is CPU only, and speed in the simulator is the speed of your Mac, not of a phone.

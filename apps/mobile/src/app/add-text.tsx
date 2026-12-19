@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { modalTopInset } from '@/lib/modal';
 import { Text } from '@/components/Text';
 import { useLibrary } from '@/state/library';
 import { color, hairline, space, text as textStyles } from '@/theme';
@@ -28,7 +29,7 @@ export default function AddTextScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.root, { paddingTop: insets.top + space[3], paddingBottom: insets.bottom }]}
+      style={[styles.root, { paddingTop: modalTopInset(insets.top) + space[3], paddingBottom: insets.bottom }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.header}>

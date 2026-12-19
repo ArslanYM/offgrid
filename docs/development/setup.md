@@ -55,7 +55,38 @@ Use an arm64 device or an arm64 emulator image. Performance on an emulator does 
 
 ## iOS
 
-Requires macOS with Xcode and CocoaPods. iOS inference is not implemented yet.
+Requires an Apple-silicon Mac with Xcode, CocoaPods, CMake and (optionally) Ninja.
+
+```sh
+# 1. Build the engine and llama.cpp for iOS (devices and the simulator). Takes a few minutes.
+native/inference-engine/scripts/build-ios.sh
+
+# 2. Generate the Xcode project and install pods.
+cd apps/mobile
+npx expo prebuild --platform ios
+cd ios && pod install && cd ..
+
+# 3. Build and run in the simulator.
+npx expo run:ios
+```
+
+Step 1 writes `apps/mobile/modules/offgrid-inference/ios/Frameworks/OffgridEngine.xcframework`, which is not
+committed; `pod install` stops with a message if it is missing. Run step 1 again after changing the engine or the
+pinned llama.cpp.
+
+To give the simulator a model without downloading it in the app, copy a `.gguf` file into the app's
+`Documents/models` folder:
+
+```sh
+cp model.gguf "$(xcrun simctl get_app_container booted ai.offgrid.app data)/Documents/models/"
+```
+
+On a real iPhone the same folder appears in the Files app under On My iPhone → OFFGRID → models.
+
+State of the iOS app: it runs in the simulator, where loading a model, chat, in-app download (pause, resume, checksum), delete and the library were tested. Importing a model with the file picker is written but untested. It has not been run on a real iPhone yet, which needs an Apple
+developer account to sign the build. Inference is CPU only (Metal is switched off in the build script). The
+simulator slice is arm64 only, so Intel Macs cannot run it. Speed in the simulator is the speed of the Mac and says
+nothing about phones.
 
 ## Signed release builds
 

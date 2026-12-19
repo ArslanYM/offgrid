@@ -26,7 +26,7 @@ const platforms: Array<{ name: string; state: Availability; detail: string; acti
   {
     name: "iOS",
     state: "Planned",
-    detail: "Next platform after Android. It will use the same inference engine.",
+    detail: "No build to download yet. The app can be built from source and runs in the iOS Simulator; it has not been tested on a real iPhone.",
   },
   {
     name: "macOS",

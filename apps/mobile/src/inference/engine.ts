@@ -38,6 +38,8 @@ class NativeInferenceEngine implements InferenceEngine {
   }
 
   async unloadModel(): Promise<void> {
+    // Stop a reply in progress first, so the unload does not wait for it to finish.
+    Native?.cancel();
     await Native?.unloadModel();
   }
 

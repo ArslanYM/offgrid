@@ -55,5 +55,5 @@ declare class OffgridInferenceModule extends NativeModule<OffgridInferenceEvents
   deleteModel(path: string): Promise<boolean>;
 }
 
-/** Null on platforms where the native engine has not been built yet (iOS, web). */
+/** Null on platforms where the native engine is not built (web). */
 export default requireOptionalNativeModule<OffgridInferenceModule>('OffgridInference');

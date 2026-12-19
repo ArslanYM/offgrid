@@ -88,7 +88,7 @@ export default function ModelsScreen() {
     return (
       <Screen title="Models">
         <Text tone="secondary" style={styles.intro}>
-          On-device inference currently runs on Android. iOS is planned.
+          The inference engine is not part of this build, so models cannot run here.
         </Text>
       </Screen>
     );

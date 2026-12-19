@@ -1,6 +1,7 @@
 import { defaultFile, safeModelFilename } from '@offgrid/model-manager';
 import type { CatalogModel } from '@offgrid/shared-types';
 import * as DocumentPicker from 'expo-document-picker';
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import Native, { type DeviceInfo, type ModelFile } from '../../modules/offgrid-inference';
 import { errorText } from '@/lib/errors';
@@ -103,8 +104,14 @@ export const useModels = create<ModelsState>((set, get) => {
     async importFromDevice() {
       if (!Native || get().importing) return;
       set({ importError: null });
-      // The file is read where it is; copying it to a cache first would need twice the storage.
-      const picked = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: false, multiple: false });
+      // On Android the file is read where it is; copying it to a cache first would need twice the storage.
+      // On iOS access to a picked file ends when the picker closes, so the picker hands over a copy,
+      // which the native side removes once the model is in place.
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: '*/*',
+        copyToCacheDirectory: Platform.OS === 'ios',
+        multiple: false,
+      });
       const asset = picked.canceled ? null : picked.assets[0];
       if (!asset) return;
       const filename = safeModelFilename(asset.name);

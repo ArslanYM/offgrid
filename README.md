@@ -18,7 +18,7 @@ OFFGRID is an open-source AI assistant that runs language models directly on you
 | Importing a GGUF with the system file picker | Built; tested on the emulator |
 | Offline library: save text documents, keyword search on the device, answers that list their sources | Built; tested on the emulator. Text, Markdown, HTML, CSV and JSON; no PDF yet; matches words, not meaning |
 | Generation settings | Planned |
-| iOS inference | Planned |
+| iOS app (same engine, Swift bridge) | Experimental: builds from source and runs in the iOS Simulator, where chat, downloads and the library were tested. Importing a file with the picker is untested there. Not yet run on a real iPhone; CPU only; no release |
 | Semantic search and PDF in the library, local tools | Planned |
 
 ## Repository layout

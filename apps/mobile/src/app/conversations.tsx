@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { modalTopInset } from '@/lib/modal';
 import { Text } from '@/components/Text';
 import { relativeDay } from '@/lib/time';
 import { useChat } from '@/state/chat';
@@ -25,7 +26,7 @@ export default function ConversationsScreen() {
     ]);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space[3] }]}>
+    <View style={[styles.root, { paddingTop: modalTopInset(insets.top) + space[3] }]}>
       <View style={styles.header}>
         <Text variant="title2" accessibilityRole="header">
           Recent
