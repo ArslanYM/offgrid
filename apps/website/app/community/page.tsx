@@ -21,7 +21,7 @@ const roadmap: Array<{ stage: string; state: "Done" | "Now" | "Next" | "Later"; 
   { stage: "Local inference on Android", state: "Now", items: "llama.cpp engine, streaming chat, saved conversations. Being tested on real devices." },
   { stage: "Model management", state: "Done", items: "Download with checksum verification, import, switch, delete, device-fit guidance." },
   { stage: "iOS", state: "Now", items: "Native bridge to the shared engine. Runs in the iOS Simulator; testing on real iPhones comes next." },
-  { stage: "Offline knowledge", state: "Now", items: "Text documents saved and searched by keyword on the device, with sources listed under answers. PDF and search by meaning come next." },
+  { stage: "Offline knowledge", state: "Now", items: "Documents, including PDFs, saved and searched by keyword on the device, with sources listed under answers. Search by meaning comes next." },
   { stage: "Local tools", state: "Later", items: "Calculator, document search and other tools, each behind an explicit permission." },
   { stage: "Public beta", state: "Later", items: "Signed Android and iOS releases, performance and security review." },
   { stage: "Desktop", state: "Later", items: "macOS and Windows, reusing the engine." },

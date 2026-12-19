@@ -5,9 +5,11 @@ import {
   excerpt,
   extractText,
   htmlToText,
+  isPdf,
   rank,
   stem,
   termFrequencies,
+  textFromPdfPages,
   titleFromFilename,
   tokenize,
   UnsupportedDocumentError,
@@ -172,5 +174,41 @@ describe('prompt', () => {
     expect(result.endsWith('…')).toBe(true);
     expect(excerpt('Short text.', 'anything')).toBe('Short text.');
     expect(excerpt('## Bleach\n\nAdd two drops per litre.', 'bleach')).toBe('Bleach. Add two drops per litre.');
+  });
+});
+
+describe('pdf pages', () => {
+  it('recognises PDF files by name', () => {
+    expect(isPdf('Manual.PDF')).toBe(true);
+    expect(isPdf('manual.txt')).toBe(false);
+  });
+
+  it('joins printed lines into paragraphs and mends hyphenated words', () => {
+    const page = 'Boil the water for one minute to make it safe. At high alti-\ntude, boil it for three minutes instead, because water\nboils at a lower temperature.\n\nLet it cool before drinking.';
+    const { text, title } = textFromPdfPages('water_guide.pdf', [page]);
+    expect(title).toBe(titleFromFilename('water_guide.pdf'));
+    expect(text).toBe(
+      'Boil the water for one minute to make it safe. At high altitude, boil it for three minutes instead, because water boils at a lower temperature.\n\nLet it cool before drinking.',
+    );
+  });
+
+  it('drops page numbers and separates pages', () => {
+    const { text } = textFromPdfPages('a.pdf', ['First page text\n1', 'Page 2 of 9\nSecond page text', '   \n3\n']);
+    expect(text).toBe('First page text\n\nSecond page text');
+  });
+
+  it('keeps a hyphen that belongs to the word', () => {
+    expect(textFromPdfPages('a.pdf', ['a well-\nKnown fact']).text).toBe('a well- Known fact');
+  });
+
+  it('keeps a heading apart from the paragraph under it', () => {
+    const page = 'Antenna repair\nA snapped antenna can be replaced temporarily with 48 centimetres of copper\nwire. Strip two centimetres of insulation.';
+    expect(textFromPdfPages('a.pdf', [page]).text).toBe(
+      'Antenna repair\n\nA snapped antenna can be replaced temporarily with 48 centimetres of copper wire. Strip two centimetres of insulation.',
+    );
+  });
+
+  it('says why a scanned PDF cannot be added', () => {
+    expect(() => textFromPdfPages('scan.pdf', ['', '  \n '])).toThrow(/Scanned/);
   });
 });

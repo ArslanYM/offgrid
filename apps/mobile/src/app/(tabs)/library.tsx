@@ -64,7 +64,7 @@ export default function LibraryScreen() {
       ) : null}
       {empty ? (
         <Text variant="callout" tone="tertiary" style={styles.note}>
-          Text, Markdown, HTML, CSV and JSON files up to 2 MB. PDF is not supported yet.
+          PDF, text, Markdown, HTML, CSV and JSON files. Scanned PDFs, which are pictures of pages, cannot be read.
         </Text>
       ) : null}
 

@@ -65,6 +65,23 @@ export function SwitchRow({ label, detail, value, onChange, last }: { label: str
   );
 }
 
+/** A row that shows a current choice and opens something to change it when tapped. */
+export function ChoiceRow({ label, value, onPress, last }: { label: string; value: string; onPress: () => void; last?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${value}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { backgroundColor: color.surfaceElevated }]}
+    >
+      <Text>{label}</Text>
+      <Text variant="callout" tone="accent" numberOfLines={1} style={styles.choiceValue}>
+        {value}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** A row that does something when tapped. */
 export function ActionRow({ label, onPress, destructive, last }: { label: string; onPress: () => void; destructive?: boolean; last?: boolean }) {
   return (
@@ -99,5 +116,6 @@ const styles = StyleSheet.create({
   },
   rowDivider: { borderBottomWidth: hairline, borderBottomColor: color.border },
   rowText: { flexShrink: 1, gap: 2 },
+  choiceValue: { flexShrink: 1, textAlign: 'right' },
   footer: { marginTop: space[2], paddingHorizontal: space[1] },
 });

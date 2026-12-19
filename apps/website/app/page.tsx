@@ -72,7 +72,7 @@ const status: Array<{ state: "Built" | "In progress" | "Planned"; items: string[
   },
   {
     state: "Planned",
-    items: ["PDF and search by meaning in the library", "Local tools with permissions", "macOS and Windows"],
+    items: ["Search by meaning in the library", "Local tools with permissions", "macOS and Windows"],
   },
 ];
 

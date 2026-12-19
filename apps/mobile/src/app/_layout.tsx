@@ -41,6 +41,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="conversations" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-text" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="instructions" options={{ presentation: 'modal' }} />
         <Stack.Screen name="document/[id]" options={{ presentation: 'modal' }} />
       </Stack>
     </SafeAreaProvider>

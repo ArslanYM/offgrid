@@ -21,7 +21,7 @@ Pod::Spec.new do |s|
   s.source_files = '*.{h,mm,swift}'
   s.public_header_files = 'OGEngine.h'
   s.vendored_frameworks = 'Frameworks/OffgridEngine.xcframework'
-  s.frameworks = 'Accelerate'
+  s.frameworks = 'Accelerate', 'PDFKit'
   s.libraries = 'c++'
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

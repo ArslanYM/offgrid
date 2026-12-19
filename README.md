@@ -2,7 +2,7 @@
 
 OFFGRID is an open-source AI assistant that runs language models directly on your phone. Once a model is on the device, it needs no internet connection, no account and no API key. Nothing you type leaves the device.
 
-> **Status: early development.** An [alpha APK for Android](https://github.com/ArslanYM/offgrid/releases/tag/v0.2.0-alpha.1) is available. This README says what is built, what is in progress and what is planned, and is updated as that changes.
+> **Status: early development.** An [alpha APK for Android](https://github.com/ArslanYM/offgrid/releases/tag/v0.3.0-alpha.1) is available. This README says what is built, what is in progress and what is planned, and is updated as that changes.
 
 ## What exists today
 
@@ -16,10 +16,10 @@ OFFGRID is an open-source AI assistant that runs language models directly on you
 | Chat with streaming, saved conversations, Markdown and code | Built; same testing state |
 | Model download in the app (resumable, checksum-verified), delete | Built; same testing state |
 | Importing a GGUF with the system file picker | Built; tested on the emulator |
-| Offline library: save text documents, keyword search on the device, answers that list their sources | Built; tested on the emulator. Text, Markdown, HTML, CSV and JSON; no PDF yet; matches words, not meaning |
-| Generation settings | Planned |
+| Offline library: save documents (PDF, text, Markdown, HTML, CSV, JSON), keyword search on the device, answers that list their sources | Built; tested on the Android emulator and the iOS Simulator. Scanned PDFs cannot be read; search matches words, not meaning |
+| Generation settings: answer style, reply length, your own standing instructions, conversation memory size | Built; tested on the Android emulator and the iOS Simulator |
 | iOS app (same engine, Swift bridge) | Experimental: builds from source and runs in the iOS Simulator, where chat, downloads and the library were tested. Importing a file with the picker is untested there. Not yet run on a real iPhone; CPU only; no release |
-| Semantic search and PDF in the library, local tools | Planned |
+| Semantic search in the library, scanned PDFs, local tools | Planned |
 
 ## Repository layout
 

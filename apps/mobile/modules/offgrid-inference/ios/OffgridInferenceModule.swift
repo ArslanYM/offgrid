@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import Foundation
+import PDFKit
 
 struct LoadOptions: Record {
   @Field var path: String = ""
@@ -163,6 +164,26 @@ public class OffgridInferenceModule: Module {
         try? FileManager.default.removeItem(at: source)
       }
       return self.fileMap(file)
+    }.runOnQueue(files)
+
+    // Reads the text of each page of a PDF the user picked for the library. Nothing is rendered or uploaded.
+    AsyncFunction("extractPdfText") { (uri: String) -> [String: Any] in
+      guard let source = URL(string: uri), source.isFileURL else {
+        throw inferenceError("ERR_PDF", "The PDF could not be opened.")
+      }
+      let scoped = source.startAccessingSecurityScopedResource()
+      defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+      guard let document = PDFDocument(url: source) else {
+        throw inferenceError("ERR_PDF", "This file could not be read as a PDF. It may be damaged.")
+      }
+      if document.isLocked {
+        throw inferenceError("ERR_PDF_LOCKED", "This PDF is protected with a password and cannot be read.")
+      }
+      if document.pageCount > 2000 {
+        throw inferenceError("ERR_PDF", "This PDF has \(document.pageCount) pages, which is more than the library can take.")
+      }
+      let pages = (0..<document.pageCount).map { document.page(at: $0)?.string ?? "" }
+      return ["pages": pages]
     }.runOnQueue(files)
 
     AsyncFunction("deleteModel") { (path: String) -> Bool in

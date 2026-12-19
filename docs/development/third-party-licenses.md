@@ -16,6 +16,7 @@ Direct dependencies that ship inside OFFGRID builds. Development-only tooling is
 | [React](https://github.com/facebook/react) | MIT | UI library |
 | [Expo](https://github.com/expo/expo) and Expo modules | MIT | Native project generation, routing, SQLite, file system |
 | [Zustand](https://github.com/pmndrs/zustand) | MIT | State management |
+| [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) | Apache-2.0 | Reading the text of PDF files added to the library (Android). On iOS the system's PDFKit is used |
 | [Inter](https://github.com/rsms/inter) | SIL OFL 1.1 | Interface typeface |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | SIL OFL 1.1 | Monospaced typeface |
 

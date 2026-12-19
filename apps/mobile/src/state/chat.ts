@@ -1,4 +1,11 @@
-import { ReasoningSplitter, tokensPerSecond, type GenerationStats, type ModelInfo } from '@offgrid/ai-core';
+import {
+  contextSizeFor,
+  generateOptionsFor,
+  ReasoningSplitter,
+  tokensPerSecond,
+  type GenerationStats,
+  type ModelInfo,
+} from '@offgrid/ai-core';
 import { contextPrompt } from '@offgrid/knowledge';
 import type { ConversationSummary, MessageSource, StoredMessage } from '@offgrid/local-storage';
 import type { ChatMessage } from '@offgrid/shared-types';
@@ -105,6 +112,8 @@ export const useChat = create<ChatState>((set, get) => {
     // to the model alongside it. The search and the passages never leave the device.
     let sources: MessageSource[] = [];
     const system: string[] = [];
+    const settings = usePrefs.getState().generation;
+
     const question = [...get().turns].reverse().find((t) => t.role === 'user')?.content;
     const library = useLibrary.getState();
     if (question && library.useInChat && library.documents.length > 0) {
@@ -114,6 +123,8 @@ export const useChat = create<ChatState>((set, get) => {
         sources = hits.map((hit) => ({ documentId: hit.documentId, title: hit.title, position: hit.position }));
       }
     }
+    // The user's standing instructions go after the library text: small models follow what they read last.
+    if (settings.instructions) system.push(settings.instructions);
     if (noThink) system.push('/no_think');
     if (system.length > 0) messages.unshift({ role: 'system', content: system.join('\n\n') });
 
@@ -150,7 +161,7 @@ export const useChat = create<ChatState>((set, get) => {
     let stats: GenerationStats | null = null;
     let error: string | null = null;
     try {
-      stats = await engine.generate(messages, {}, (piece) => {
+      stats = await engine.generate(messages, generateOptionsFor(settings), (piece) => {
         take(splitter.push(piece));
         timer ??= setTimeout(() => {
           timer = null;
@@ -196,7 +207,8 @@ export const useChat = create<ChatState>((set, get) => {
     async loadModel(file) {
       set({ model: { status: 'loading', file, progress: 0 } });
       try {
-        const info = await engine.loadModel({ path: file.path, contextSize: 4096 }, (progress) => {
+        const contextSize = contextSizeFor(usePrefs.getState().generation.context, getDeviceInfo()?.totalRamBytes ?? null);
+        const info = await engine.loadModel({ path: file.path, contextSize }, (progress) => {
           const current = get().model;
           if (current.status === 'loading') set({ model: { ...current, progress } });
         });

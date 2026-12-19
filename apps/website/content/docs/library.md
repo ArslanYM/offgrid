@@ -9,10 +9,22 @@ The Library tab holds documents you choose to keep on the device: notes, manuals
 
 ## Adding documents
 
-- **Add a file** opens the system file picker. Text (`.txt`), Markdown (`.md`), HTML, CSV and JSON files up to 2 MB are accepted.
+- **Add a file** opens the system file picker. PDF, text (`.txt`), Markdown (`.md`), HTML, CSV and JSON files are accepted.
 - **Paste text** saves anything you type or paste.
 
-PDF, Word and scanned documents are not supported yet. Save the text out of them first.
+### PDF files
+
+OFFGRID reads the text out of the PDF on the device and saves that; the pictures, fonts and layout are not kept. A PDF file can be up to 30 MB, and the text in it up to 2 MB, which is roughly 800 pages of a book.
+
+Some PDFs cannot be added, and the app says which case it is:
+
+- **Scanned documents.** A scan is a picture of each page with no text in it. Reading text out of pictures is not supported yet.
+- **Password-protected PDFs.** Remove the password first.
+- **Damaged files.**
+
+Tables and multi-column pages come through as running text and can read out of order. Open the document in the library to see what was saved.
+
+Other files have to be under 2 MB. Word documents are not supported yet; save them as PDF or text first.
 
 OFFGRID keeps its own copy of the text. Deleting a document from the library does not touch the original file, and deleting the file does not remove the library copy.
 

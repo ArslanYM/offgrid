@@ -1,14 +1,17 @@
-import { extractText, isSupportedDocument, UnsupportedDocumentError } from '@offgrid/knowledge';
+import { extractText, isPdf, isSupportedDocument, textFromPdfPages, UnsupportedDocumentError } from '@offgrid/knowledge';
 import type { LibraryDocument } from '@offgrid/local-storage';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { create } from 'zustand';
+import Native from '../../modules/offgrid-inference';
 import { errorText } from '@/lib/errors';
 import { success } from '@/lib/haptics';
 import { getStore } from '@/storage/db';
 
 /** Larger files take long to index on a phone and are refused with an explanation. */
 export const MAX_DOCUMENT_BYTES = 2_000_000;
+/** A PDF carries fonts and pictures besides its text, so the file may be larger; its text still has to fit the limit above. */
+export const MAX_PDF_BYTES = 30_000_000;
 
 const USE_IN_CHAT = 'useLibrary';
 
@@ -68,12 +71,24 @@ export const useLibrary = create<LibraryState>((set, get) => {
       const copy = new File(asset.uri);
       try {
         // Check the kind and size before reading, so an unsupported or huge file is never loaded into memory.
-        if (!isSupportedDocument(asset.name)) extractText(asset.name, '');
-        if ((asset.size ?? copy.size ?? 0) > MAX_DOCUMENT_BYTES) {
-          throw new UnsupportedDocumentError('This file is larger than 2 MB. Split it into smaller files and add those.');
+        const pdf = isPdf(asset.name);
+        const size = asset.size ?? copy.size ?? 0;
+        if (pdf) {
+          if (!Native) throw new UnsupportedDocumentError('PDF files cannot be read in this build.');
+          if (size > MAX_PDF_BYTES) throw new UnsupportedDocumentError('This PDF is larger than 30 MB, which is more than the library can take.');
+        } else {
+          if (!isSupportedDocument(asset.name)) extractText(asset.name, '');
+          if (size > MAX_DOCUMENT_BYTES) {
+            throw new UnsupportedDocumentError('This file is larger than 2 MB. Split it into smaller files and add those.');
+          }
         }
         set({ adding: asset.name });
-        const { title, text } = extractText(asset.name, await copy.text());
+        const { title, text } = pdf
+          ? textFromPdfPages(asset.name, (await Native!.extractPdfText(asset.uri)).pages)
+          : extractText(asset.name, await copy.text());
+        if (text.length > MAX_DOCUMENT_BYTES) {
+          throw new UnsupportedDocumentError('This document has more than 2 MB of text. Split it into smaller files and add those.');
+        }
         await add(title, asset.name, text);
       } catch (error) {
         set({ error: errorText(error) });

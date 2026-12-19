@@ -170,6 +170,18 @@ class OffgridInferenceModule : Module() {
       }
     }
 
+    // Reads the text of each page of a PDF the user picked for the library. Nothing is rendered or uploaded.
+    AsyncFunction("extractPdfText") Coroutine { uri: String ->
+      withContext(Dispatchers.IO) {
+        try {
+          val pages = PdfText.pages(context, Uri.parse(uri))
+          mapOf("pages" to pages)
+        } catch (e: PdfTextException) {
+          throw InferenceException(e.code, e.message ?: "The PDF could not be read.")
+        }
+      }
+    }
+
     AsyncFunction("deleteModel") Coroutine { path: String ->
       withContext(Dispatchers.IO) {
         try {

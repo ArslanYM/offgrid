@@ -53,6 +53,8 @@ declare class OffgridInferenceModule extends NativeModule<OffgridInferenceEvents
    */
   importModelFromUri(uri: string, filename: string, sizeBytes: number): Promise<ModelFile>;
   deleteModel(path: string): Promise<boolean>;
+  /** The text of each page of a PDF, in order. Rejects for locked or damaged files. */
+  extractPdfText(uri: string): Promise<{ pages: string[] }>;
 }
 
 /** Null on platforms where the native engine is not built (web). */

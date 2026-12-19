@@ -36,3 +36,8 @@ android {
     abortOnError false
   }
 }
+
+dependencies {
+  // Reads the text of PDF files added to the library. Apache-2.0.
+  implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
+}

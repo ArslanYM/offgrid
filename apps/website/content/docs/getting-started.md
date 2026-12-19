@@ -14,10 +14,12 @@ OFFGRID is in early development. An alpha APK for Android is on the [download pa
 | Works today | Not yet |
 | --- | --- |
 | Chatting with a local model on Android | An iOS build to download (the app runs in the simulator from source) |
-| Streaming replies, stop, regenerate, copy | PDF and search by meaning in the library |
+| Streaming replies, stop, regenerate, copy | Search by meaning in the library, scanned PDFs |
 | Conversations saved on the device | GPU acceleration |
 | Markdown and code in replies | Automatic updates |
 | Downloading models inside the app | |
+| Adding PDFs and notes for the model to answer from | |
+| Choosing answer style and length, and giving standing instructions | |
 | A library of your own text documents the model can answer from | |
 
 ## The shortest path

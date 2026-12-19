@@ -7,11 +7,11 @@ export const site = {
   issues: "https://github.com/ArslanYM/offgrid/issues",
   releases: "https://github.com/ArslanYM/offgrid/releases",
   androidAlpha: {
-    version: "0.2.0 alpha",
-    page: "https://github.com/ArslanYM/offgrid/releases/tag/v0.2.0-alpha.1",
-    apk: "https://github.com/ArslanYM/offgrid/releases/download/v0.2.0-alpha.1/offgrid-0.2.0-alpha.1-android-arm64.apk",
-    sha256: "33b2fd2215be92081c1c60c876dedfde0b65e30c7e90b76f0276509656f2d355",
-    size: "44 MB",
+    version: "0.3.0 alpha",
+    page: "https://github.com/ArslanYM/offgrid/releases/tag/v0.3.0-alpha.1",
+    apk: "https://github.com/ArslanYM/offgrid/releases/download/v0.3.0-alpha.1/offgrid-0.3.0-alpha.1-android-arm64.apk",
+    sha256: "c55b2ec793e352c193a895ac797dac8c4f0e4645ab995e5df3a5323434d8dec8",
+    size: "51 MB",
   },
   license: "https://github.com/ArslanYM/offgrid/blob/main/LICENSE",
 } as const;
